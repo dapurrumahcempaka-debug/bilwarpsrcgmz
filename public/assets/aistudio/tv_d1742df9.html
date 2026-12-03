@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RC Game Zone Biling TV</title>
+<style>
+:root{--bg1:#1b2a66;--bg2:#070b1a;--accent:#4f8cff;--accent2:#7fb0ff;--panel:rgba(10,16,36,.85);--panelS:#121a33;--border:#27345e;--input:#1a2442}
+[data-theme="merah"]{--bg1:#661b2a;--bg2:#1a0708;--accent:#ff4f6f;--accent2:#ff8fa5;--panel:rgba(36,8,15,.85);--panelS:#2a0d16;--border:#5e2730;--input:#3a1420}
+[data-theme="hijau"]{--bg1:#1b6633;--bg2:#07140b;--accent:#38e07a;--accent2:#7fffb0;--panel:rgba(8,31,15,.85);--panelS:#0c2814;--border:#275e38;--input:#13331d}
+[data-theme="ungu"]{--bg1:#4a1b66;--bg2:#0d0714;--accent:#b14fff;--accent2:#c994ff;--panel:rgba(22,8,36,.85);--panelS:#1d0c2a;--border:#45275e;--input:#28123a}
+[data-theme="emas"]{--bg1:#665a1b;--bg2:#141007;--accent:#e0ac1f;--accent2:#ffd24f;--panel:rgba(36,31,8,.85);--panelS:#2c260c;--border:#5e5227;--input:#3a3110}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Roboto,Arial,sans-serif;color:#e8ecff;background:var(--bg2)}
+.view{position:fixed;top:0;left:0;right:0;bottom:0;display:none}
+/* ---- layar terkunci ---- */
+#lock{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(circle at 30% 20%,var(--bg1),var(--bg2) 65%);background-size:cover;background-position:center;background-repeat:no-repeat}
+#lock .shade{position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.65))}
+#lock .box{position:relative}
+#lock .unit,#lock h1,#lock .msg{transform:translate(calc(var(--p-tx,0)*1vw),calc(var(--p-ty,0)*1vh))}
+.vbox{transform:translate(calc(var(--p-vx,0)*1vw),calc(var(--p-vy,0)*1vh))}
+#lock .unit{font-size:calc(30px*var(--k-text,1));color:var(--accent2);text-shadow:0 2px 8px #000}
+#lock h1{font-size:calc(68px*var(--k-title,1));margin:6px 0 10px;letter-spacing:4px;text-shadow:0 3px 14px #000}
+#lock .msg{color:#d6def8;font-size:calc(24px*var(--k-text,1));text-shadow:0 2px 8px #000}
+.vbox{margin:22px auto 0;display:inline-block;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px 24px}
+.vbox label{display:block;font-size:calc(15px*var(--k-vfont,1));color:#8b97c4;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.vbox input{width:calc(360px*var(--k-vwidth,1));max-width:80vw;font:700 calc(40px*var(--k-vfont,1)) Consolas,monospace;text-align:center;letter-spacing:4px;text-transform:uppercase;padding:10px;border-radius:12px;border:2px solid var(--border);background:var(--input);color:#fff}
+.vbox button{margin-left:14px;padding:calc(16px*var(--k-vbtn,1)) calc(24px*var(--k-vbtn,1));font-size:calc(24px*var(--k-vbtn,1));border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:700}
+.vbox input:focus,.vbox button:focus,#adm input:focus,#adm button:focus{outline:4px solid var(--accent2)}
+.vbox button:disabled{opacity:.5}
+#vres{min-height:30px;margin-top:12px;font-size:calc(22px*var(--k-text,1))}.ok{color:#3ccf8e}.bad{color:#ef7b7b}
+#conn{position:absolute;bottom:18px;left:0;right:0;font-size:16px;color:#8b97c4;text-align:center}
+/* roda pengaturan (kanan atas) */
+#gear{position:absolute;top:22px;right:28px;width:64px;height:64px;border-radius:50%;border:2px solid var(--border);background:var(--panel);color:var(--accent2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;z-index:5}
+#gear:hover,#gear:focus{background:var(--input);color:#fff}
+#gear svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2}
+/* ---- video ---- */
+#video{background:#000}#video video{width:100%;height:100%;object-fit:contain;background:#000}
+/* ---- peringatan sisa waktu (kiri atas, selalu merah - sinyal bahaya) ---- */
+#warn{background:#2a0d12;border:3px solid #ef5b5b;border-radius:14px;flex-direction:column;align-items:center;justify-content:center;animation:bl 1.2s infinite}
+#warn .u{font-size:16px;color:#ffb3b3;letter-spacing:2px}
+#warn .t{font-size:60px;font-weight:700;color:#fff}
+@keyframes bl{50%{background:#4a1018}}
+/* ---- admin ---- */
+#adm{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:9}
+#adm .in{background:var(--panelS);padding:26px;border-radius:14px;font-size:22px}
+#adm input{font-size:28px;padding:10px;border-radius:10px;border:2px solid var(--border);background:var(--input);color:#fff;width:220px}
+#adm button{font-size:22px;padding:12px 20px;border:0;border-radius:10px;background:var(--accent);color:#fff;margin-left:10px}
+.vbox input:focus,.vbox button:focus,#adm input:focus,#adm button:focus,#gear:focus{outline:4px solid var(--accent2)}
+</style></head>
+<body>
+<div class="view" id="lock">
+  <div class="shade"></div>
+  <button id="gear" title="Pengaturan" aria-label="Pengaturan" tabindex="0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="8.4" stroke-width="3.4" stroke-dasharray="3.3 3.3"/></svg></button>
+  <div class="box">
+    <div class="unit" id="unit">TV</div>
+    <h1>TERKUNCI</h1>
+    <div class="msg" id="msg">Hubungi kasir atau masukkan voucher</div>
+    <div class="vbox"><label>Kode Voucher</label>
+      <input id="vcode" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false">
+      <button id="vbtn">Pakai</button>
+      <div id="vres"></div></div>
+  </div>
+  <div id="conn">Mencari server...</div>
+</div>
+<div class="view" id="video"><video id="vid" playsinline></video></div>
+<div class="view" id="warn"><div class="u">SISA WAKTU</div><div class="t" id="wt">00:00</div></div>
+<div id="adm"><div class="in"><p>PIN admin:</p><input id="pin" type="password"><button id="ok">Buka</button><button id="cancel">Batal</button></div></div>
+
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var B = window.AndroidBridge || { setMode: function () {}, rediscover: function () {}, adminUnlock: function () { return false; }, log: function () {}, appInfo: function () { return 'null'; }, apkAvailable: function () {} };
+function fmt(ms) {
+  var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return (h ? p(h) + ':' : '') + p(m) + ':' + p(x);
+}
+
+var LAYK = { title: '--k-title', text: '--k-text', vfont: '--k-vfont', vwidth: '--k-vwidth', vbtn: '--k-vbtn' };
+var POSK = { tx: '--p-tx', ty: '--p-ty', vx: '--p-vx', vy: '--p-vy' };
+function applyLayout(l) {
+  for (var k in LAYK) if (l[k] >= 50 && l[k] <= 250) document.documentElement.style.setProperty(LAYK[k], l[k] / 100);
+  for (var q in POSK) if (l[q] >= 0 && l[q] <= 100) document.documentElement.style.setProperty(POSK[q], l[q] - 50);   // 50 = posisi bawaan (vw/vh)
+}
+var lastApk = '#';
+window.__updateStatus = function (t) { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'update_status', status: t })); } catch (e) {} };
+var cfg = null, ws = null, retry = null, gen = 0, fails = 0;
+var state = null, stateAt = 0, media = { lock: '', start: '', end: '' };
+var lastSession = 0, hadActive = false, playing = false, shown = '', lockBg = '', theme = '';
+
+function base() { return 'http://' + cfg.host + ':' + cfg.port; }
+
+// dipanggil oleh aplikasi Android setelah server ditemukan
+window.__nativeConfig = function (c) {
+  cfg = c; $('unit').textContent = c.unit; fails = 0; connect();
+};
+window.__status = function (s) { if (!ws || ws.readyState !== 1) $('conn').textContent = s; };
+window.__resync = function () { var s = shown || 'lock'; shown = ''; setView(s); };
+
+function connect() {
+  clearTimeout(retry);
+  var my = ++gen;
+  try { if (ws) { ws.onclose = null; ws.onerror = null; ws.close(); } } catch (e) {}
+  ws = new WebSocket('ws://' + cfg.host + ':' + cfg.port + '/ws');
+  ws.onopen = function () {
+    if (my !== gen) return;
+    fails = 0; $('conn').textContent = 'Terhubung ke server (' + cfg.host + ')';
+    var av = null; try { av = JSON.parse(B.appInfo()); } catch (e) {}
+    lastApk = '#';
+    ws.send(JSON.stringify({ type: 'hello', role: 'tv', unit: cfg.unit, device: cfg.device, appVersion: av }));
+  };
+  ws.onmessage = function (e) {
+    if (my !== gen) return;
+    var m = JSON.parse(e.data);
+    if (m.type === 'state') {
+      state = m; stateAt = Date.now();
+      if (m.media) { media = m.media; applyLockBg(); }
+      if (m.layout) applyLayout(m.layout);
+      var ak = m.apk ? JSON.stringify(m.apk) : '';
+      if (ak !== lastApk) { lastApk = ak; B.apkAvailable(ak); }   // tawaran / pencabutan update APK dari server
+      if (m.theme && m.theme !== theme) { theme = m.theme; document.documentElement.setAttribute('data-theme', theme); }
+    } else if (m.type === 'redeem_result') {
+      var r = $('vres'); r.textContent = m.message; r.className = m.ok ? 'ok' : 'bad';
+      $('vbtn').disabled = false; if (m.ok) $('vcode').value = '';
+    }
+  };
+  ws.onclose = function () {
+    if (my !== gen) return;
+    fails++;
+    $('conn').textContent = 'Terputus dari server, mencoba lagi...';
+    if (fails >= 5 && !cfg.fixed) { fails = 0; B.rediscover(); return; }   // IP server mungkin berubah
+    retry = setTimeout(connect, 2000);
+  };
+  ws.onerror = function () { try { ws.close(); } catch (e) {} };
+}
+
+function applyLockBg() {
+  var url = media.lock ? base() + media.lock : '';
+  if (url === lockBg) return; lockBg = url;
+  $('lock').style.backgroundImage = url ? 'url("' + url + '")' : '';
+}
+
+function remaining() {
+  if (!state) return 0;
+  return state.paused ? state.remainingMs : Math.max(0, state.remainingMs - (Date.now() - stateAt));
+}
+
+function setView(v) {
+  if (shown === v) return; shown = v;
+  $('lock').style.display = v === 'lock' ? 'flex' : 'none';
+  $('video').style.display = v === 'video' ? 'block' : 'none';
+  $('warn').style.display = v === 'warn' ? 'flex' : 'none';
+  B.setMode(v === 'lock' ? 'locked' : v === 'video' ? 'video' : v === 'warn' ? 'warn' : 'running');
+  if (v === 'lock') setTimeout(function () { $('vcode').focus(); }, 300);
+}
+
+function playVideo(kind) {
+  var src = media[kind]; if (!src) return false;
+  playing = true; setView('video');
+  var v = $('vid'), finished = false, guard;
+  function done() {
+    if (finished) return; finished = true; clearTimeout(guard);
+    try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
+    playing = false;
+  }
+  guard = setTimeout(done, 180000);
+  v.onended = done; v.onerror = done;
+  v.src = base() + src; v.muted = false;
+  var pr = v.play();
+  if (pr && pr.catch) pr.catch(function () { v.muted = true; var p2 = v.play(); if (p2 && p2.catch) p2.catch(done); });
+  return true;
+}
+
+function tick() {
+  if (!cfg || playing) return;
+  var rem = remaining();
+  var paused = !!(state && state.paused && state.remainingMs > 0);
+  var active = !!(state && !state.locked && !state.paused && rem > 0);
+
+  if (active) {
+    hadActive = true;
+    if (state.sessionId !== lastSession) {
+      lastSession = state.sessionId;
+      if (state.startedAgoMs < 20000 && playVideo('start')) return;
+    }
+    setView(rem <= cfg.warnMinutes * 60000 ? 'warn' : 'running');
+    if (shown === 'warn') $('wt').textContent = fmt(rem);
+    return;
+  }
+  if (paused) { hadActive = true; $('msg').textContent = 'Sesi dijeda - hubungi kasir'; setView('lock'); return; }
+  if (hadActive) {
+    hadActive = false;
+    if (playVideo('end')) return;
+  }
+  $('msg').textContent = state && state.sessionId ? 'Waktu habis - hubungi kasir atau masukkan voucher' : 'Hubungi kasir atau masukkan voucher';
+  setView('lock');
+}
+setInterval(tick, 400);
+
+// ---- voucher ----
+var vcode = $('vcode');
+vcode.addEventListener('input', function () {
+  var c = vcode.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  vcode.value = c.length > 4 ? c.slice(0, 4) + '-' + c.slice(4) : c;
+});
+function redeem() {
+  var code = vcode.value.trim();
+  if (code.replace('-', '').length !== 8) { $('vres').textContent = 'Kode harus 8 karakter'; $('vres').className = 'bad'; return; }
+  if (!ws || ws.readyState !== 1) { $('vres').textContent = 'Belum terhubung ke server'; $('vres').className = 'bad'; return; }
+  $('vbtn').disabled = true; $('vres').textContent = 'Memeriksa...'; $('vres').className = '';
+  ws.send(JSON.stringify({ type: 'redeem', code: code }));
+  setTimeout(function () { $('vbtn').disabled = false; }, 4000);
+}
+$('vbtn').onclick = redeem;
+vcode.addEventListener('keydown', function (e) { if (e.key === 'Enter') redeem(); });
+
+// ---- menu admin: ikon roda (klik/OK di remote), atau tekan di remote Atas Atas Bawah Bawah Kiri Kanan ----
+function openAdminPin() { $('adm').style.display = 'flex'; $('pin').value = ''; $('pin').focus(); }
+$('gear').onclick = openAdminPin;
+var seq = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight'], pos = 0, lastKey = 0;
+document.addEventListener('keydown', function (e) {
+  if ($('adm').style.display === 'flex') return;
+  var now = Date.now(); if (now - lastKey > 4000) pos = 0; lastKey = now;
+  if (e.key === seq[pos]) { pos++; if (pos === seq.length) { pos = 0; openAdminPin(); } }
+  else pos = (e.key === seq[0]) ? 1 : 0;
+});
+$('ok').onclick = function () {
+  var okk = B.adminUnlock($('pin').value);
+  $('adm').style.display = 'none';
+  if (!okk) { $('vres').textContent = 'PIN admin salah'; $('vres').className = 'bad'; }
+};
+$('cancel').onclick = function () { $('adm').style.display = 'none'; vcode.focus(); };
+$('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('ok').click(); });
+
+setView('lock');
+</script></body></html>

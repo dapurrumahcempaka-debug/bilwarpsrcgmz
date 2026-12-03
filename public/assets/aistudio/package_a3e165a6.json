@@ -1,0 +1,44 @@
+{
+  "name": "rc-game-zone-biling-server",
+  "productName": "RC Game Zone Biling",
+  "version": "3.4.0",
+  "description": "RC Game Zone Biling - server billing rental PlayStation (LAN only, sync Google Sheets saat online)",
+  "author": "RC Game Zone",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "node server.js",
+    "app": "electron .",
+    "build": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.rcgamezone.biling",
+    "productName": "RC Game Zone Biling",
+    "files": [
+      "*.js",
+      "public/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "requireAdministrator"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "RC Game Zone Biling"
+    }
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "rc-game-zone-client",
+  "version": "3.4.0",
+  "description": "RC Game Zone Biling - klien PC (layar kunci + timer)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.rcgamezone.client",
+    "productName": "RC Game Zone Client",
+    "artifactName": "RC-Game-Zone-Client.${ext}",
+    "files": [
+      "main.js",
+      "preload.js",
+      "core.js",
+      "lock.html",
+      "icon.png"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.ico"
+    }
+  },
+  "productName": "RC Game Zone Client"
+}

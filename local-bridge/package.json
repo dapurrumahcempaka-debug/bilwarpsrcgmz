@@ -1,0 +1,19 @@
+{
+  "name": "rc-game-zone-local-bridge",
+  "version": "4.0.0",
+  "description": "Local Bridge / Relay Agent untuk RC Game Zone Hybrid Billing (menghubungkan Server Online ke klien PC/TV di LAN)",
+  "type": "module",
+  "main": "index.ts",
+  "scripts": {
+    "start": "node index.ts",
+    "dev": "tsx index.ts"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "ws": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

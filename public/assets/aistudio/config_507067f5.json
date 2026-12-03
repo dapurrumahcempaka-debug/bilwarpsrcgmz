@@ -1,0 +1,7 @@
+{
+  "unitName": "PC-01",
+  "serverHost": "",
+  "serverPort": 3000,
+  "adminPin": "1234",
+  "warnMinutes": 5
+}

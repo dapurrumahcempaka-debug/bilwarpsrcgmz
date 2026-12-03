@@ -1,0 +1,11 @@
+{
+  "onlineServerUrl": "https://your-online-server.example.com",
+  "storeId": "RC-MAIN",
+  "bridgeToken": "",
+  "bridgeName": "Kasir Utama Bridge",
+  "localHost": "0.0.0.0",
+  "localPort": 3000,
+  "discoveryPort": 41234,
+  "localAdminPin": "1234",
+  "dataDir": ""
+}

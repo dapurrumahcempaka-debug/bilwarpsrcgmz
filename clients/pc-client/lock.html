@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<title>RC Game Zone Biling</title>
+<style>
+:root{--bg1:#1b2a66;--bg2:#070b1a;--accent:#4f8cff;--accent2:#7fb0ff;--panel:#0a1024cc;--panelS:#121a33;--border:#27345e;--input:#1a2442}
+[data-theme="merah"]{--bg1:#661b2a;--bg2:#1a0708;--accent:#ff4f6f;--accent2:#ff8fa5;--panel:#24080fcc;--panelS:#2a0d16;--border:#5e2730;--input:#3a1420}
+[data-theme="hijau"]{--bg1:#1b6633;--bg2:#07140b;--accent:#38e07a;--accent2:#7fffb0;--panel:#081f0fcc;--panelS:#0c2814;--border:#275e38;--input:#13331d}
+[data-theme="ungu"]{--bg1:#4a1b66;--bg2:#0d0714;--accent:#b14fff;--accent2:#c994ff;--panel:#160824cc;--panelS:#1d0c2a;--border:#45275e;--input:#28123a}
+[data-theme="emas"]{--bg1:#665a1b;--bg2:#141007;--accent:#e0ac1f;--accent2:#ffd24f;--panel:#241f08cc;--panelS:#2c260c;--border:#5e5227;--input:#3a3110}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:Segoe UI,system-ui,sans-serif;color:#e8ecff;user-select:none;background:var(--bg2)}
+.view{position:fixed;inset:0;display:none}
+#lock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:radial-gradient(circle at 30% 20%,var(--bg1),var(--bg2) 65%) center/cover no-repeat}
+#lock::before{content:"";position:absolute;inset:0;background:linear-gradient(#0000,#000a)}
+#lock>*{position:relative}
+#lock .unit,#lock h1,#lock .msg{transform:translate(calc(var(--p-tx,0)*1vw),calc(var(--p-ty,0)*1vh))}
+.vbox{transform:translate(calc(var(--p-vx,0)*1vw),calc(var(--p-vy,0)*1vh))}
+#lock .unit{font-size:calc(26px*var(--k-text,1));color:var(--accent2);text-shadow:0 2px 8px #000}
+#lock h1{font-size:calc(56px*var(--k-title,1));margin:0;letter-spacing:.06em;text-shadow:0 3px 14px #000}
+#lock .msg{color:#d6def8;font-size:calc(18px*var(--k-text,1));text-shadow:0 2px 8px #000}
+.vbox{margin-top:14px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px 18px;text-align:center;backdrop-filter:blur(6px)}
+.vbox label{display:block;font-size:calc(12px*var(--k-vfont,1));color:#8b97c4;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.vbox input{width:calc(240px*var(--k-vwidth,1));max-width:80vw;font:700 calc(26px*var(--k-vfont,1)) Consolas,monospace;text-align:center;letter-spacing:.15em;text-transform:uppercase;padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--input);color:#fff;user-select:text}
+.vbox button{margin-left:8px;padding:calc(12px*var(--k-vbtn,1)) calc(18px*var(--k-vbtn,1));font-size:calc(16px*var(--k-vbtn,1));border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer;font-weight:600}
+.vbox button:disabled{opacity:.5}
+#vres{min-height:22px;margin-top:10px;font-size:calc(15px*var(--k-text,1))}.ok{color:#3ccf8e}.bad{color:#ef7b7b}
+#lock .conn{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:13px;color:#a9b4dc;text-shadow:0 1px 4px #000;padding:0 20px}
+#gear{position:absolute;top:16px;right:20px;width:52px;height:52px;border-radius:50%;border:1px solid var(--border);background:var(--panel);color:var(--accent2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#gear:hover{background:var(--input);color:#fff}
+#gear svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2}
+#lock .power{position:absolute;bottom:46px;left:0;right:0;display:flex;justify-content:center;gap:14px}
+.power button{padding:11px 22px;font-size:15px;font-weight:600;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:#e8ecff;cursor:pointer}
+.power button:hover{background:var(--input)}
+.power .off:hover{background:#6a1d28;border-color:#ef5b5b}
+#video{background:#000}#video video{width:100%;height:100%;object-fit:contain;background:#000}
+#warn{background:#2a0d12;border:2px solid #ef5b5b;border-radius:12px;align-items:center;justify-content:center;flex-direction:column;animation:bl 1.2s infinite}
+#warn .u{font-size:12px;color:#ffb3b3;letter-spacing:.12em}#warn .t{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
+@keyframes bl{50%{background:#4a1018}}
+#modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:20}
+.mbox{background:var(--panelS);border:1px solid var(--border);border-radius:14px;padding:22px 24px;width:min(480px,92vw);max-height:92vh;overflow:auto}
+.mbox h2{margin:0 0 6px;font-size:20px}.mbox .hint{margin:0 0 10px;color:#8b97c4;font-size:14px}
+.mbox label{display:block;font-size:12px;color:#8b97c4;text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px}
+.mbox label.chk{text-transform:none;letter-spacing:0;font-size:14px;color:#cfd8ff;display:flex;align-items:center;gap:8px}
+.mbox input[type=text],.mbox input[type=password],.mbox input[type=number],.mbox input:not([type]){width:100%;padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--input);color:#fff;font-size:16px;user-select:text}
+.mbox input:focus{outline:2px solid var(--accent)}
+.mbox .row{display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.mbox button{padding:10px 16px;border:0;border-radius:9px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.mbox button.g{background:var(--border)}.mbox button.r{background:#c0392b;margin-left:auto}
+#s_msg,#m_err{min-height:20px;margin-top:10px;font-size:14px}
+</style></head>
+<body>
+<div class="view" id="lock">
+  <button id="gear" title="Pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="8.4" stroke-width="3.4" stroke-dasharray="3.3 3.3"/></svg></button>
+  <div class="unit" id="unit">-</div><h1>TERKUNCI</h1><div class="msg" id="msg">Hubungi kasir atau masukkan voucher</div>
+  <div class="vbox"><label>Kode Voucher</label>
+    <input id="vcode" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false">
+    <button id="vbtn">Pakai Voucher</button><div id="vres"></div></div>
+  <div class="power"><button id="brestart">&#8635; Restart</button><button id="bshut" class="off">&#9211; Shut Down</button></div>
+  <div class="conn" id="conn">Menghubungkan ke Local Bridge...</div>
+</div>
+<div class="view" id="video"><video id="vid" playsinline></video></div>
+<div class="view" id="warn"><div class="u" id="wu">SISA WAKTU</div><div class="t" id="wt">00:00</div></div>
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return (h ? String(h).padStart(2, '0') + ':' : '') + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); };
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let cfg = null, ws = null, retry = null, gen = 0, fails = 0;
+let state = null, stateAt = 0, media = { lock: '', start: '', end: '' };
+let lastSession = 0, hadActive = false, playing = false, shown = '', lockBg = '', theme = '';
+let S = { unitName: '', serverHost: '', serverPort: 3000, onlineServerUrl: '', clientToken: '', powerNeedsPin: true };
+
+alf.onStatus(s => { if (!ws || ws.readyState !== 1) $('conn').textContent = s; });
+alf.onConfig(c => { cfg = c; fails = 0; $('unit').textContent = c.unit; $('conn').textContent = `Menghubungkan ke Local Bridge (${c.host}:${c.port})...`; setView('lock'); connect(); });
+alf.onSettings(s => { S = s; if (cfg) cfg.warnMinutes = s.warnMinutes || 5; });
+alf.getSettings().then(s => { S = s; if (!cfg) $('unit').textContent = s.unitName; });
+
+const base = () => `http://${cfg.host}:${cfg.port}`;
+
+let watchUntil = 0, watchWidth = 960, capRun = false;
+async function capLoop() {
+  if (Date.now() >= watchUntil) { capRun = false; return; }
+  if (ws && ws.readyState === 1 && ws.bufferedAmount < 600000) {
+    try {
+      const r = await alf.captureScreen(watchWidth);
+      if (r && ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'screen', data: r.data, w: r.w, h: r.h }));
+    } catch {}
+  }
+  setTimeout(capLoop, 900);
+}
+
+const LAYK = { title: '--k-title', text: '--k-text', vfont: '--k-vfont', vwidth: '--k-vwidth', vbtn: '--k-vbtn' };
+const POSK = { tx: '--p-tx', ty: '--p-ty', vx: '--p-vx', vy: '--p-vy' };
+function applyLayout(l) {
+  for (const k in LAYK) if (l[k] >= 50 && l[k] <= 250) document.documentElement.style.setProperty(LAYK[k], l[k] / 100);
+  for (const k in POSK) if (l[k] >= 0 && l[k] <= 100) document.documentElement.style.setProperty(POSK[k], l[k] - 50);
+}
+
+function reportClientStatus(viewMode) {
+  if (!ws || ws.readyState !== 1 || !cfg) return;
+  ws.send(JSON.stringify({
+    type: 'client_status',
+    unit: cfg.unit,
+    viewMode: viewMode || shown || 'lock',
+    locked: (viewMode || shown) === 'lock',
+    localRemainingMs: remaining(),
+    ts: Date.now()
+  }));
+}
+setInterval(() => reportClientStatus(), 10000);
+
+function connect() {
+  clearTimeout(retry);
+  const my = ++gen;
+  try { if (ws) { ws.onclose = null; ws.onerror = null; ws.close(); } } catch {}
+  ws = new WebSocket(`ws://${cfg.host}:${cfg.port}/ws`);
+  ws.onopen = () => {
+    if (my !== gen) return;
+    fails = 0;
+    $('conn').textContent = `Terhubung ke Local Bridge (${cfg.host})`;
+    ws.send(JSON.stringify({ type: 'hello', role: 'pc', unit: cfg.unit, clientToken: cfg.clientToken || '' }));
+    reportClientStatus(shown || 'lock');
+  };
+  ws.onmessage = e => {
+    if (my !== gen) return;
+    const m = JSON.parse(e.data);
+    if (m.type === 'state') {
+      state = m; stateAt = Date.now();
+      $('conn').textContent = `Local Bridge (${cfg.host}) · ${m.cloudConnected ? 'Cloud Online' : 'Mode LAN Offline'}`;
+      if (m.media) { media = m.media; applyLockBg(); }
+      if (m.layout) applyLayout(m.layout);
+      if (m.theme && m.theme !== theme) { theme = m.theme; document.documentElement.setAttribute('data-theme', theme); }
+    } else if (m.type === 'screen_request') {
+      watchUntil = Date.now() + 12000; watchWidth = m.width || 960;
+      if (!capRun) { capRun = true; capLoop(); }
+    } else if (m.type === 'redeem_result') {
+      const r = $('vres'); r.textContent = m.message; r.className = m.ok ? 'ok' : 'bad';
+      $('vbtn').disabled = false; if (m.ok) $('vcode').value = '';
+    }
+  };
+  ws.onclose = () => {
+    if (my !== gen) return;
+    fails++;
+    $('conn').textContent = `Terputus dari Local Bridge (${cfg.host}). Timer berjalan lokal...`;
+    if (fails >= 5 && !cfg.fixed) { fails = 0; alf.rediscover(); return; }
+    retry = setTimeout(connect, 2000);
+  };
+  ws.onerror = () => { try { ws.close(); } catch {} };
+}
+
+function applyLockBg() {
+  const url = media.lock ? base() + media.lock : '';
+  if (url === lockBg) return; lockBg = url;
+  $('lock').style.backgroundImage = url ? `url("${url}")` : '';
+}
+
+function remaining() {
+  if (!state) return 0;
+  return state.paused ? state.remainingMs : Math.max(0, state.remainingMs - (Date.now() - stateAt));
+}
+
+function setView(v) {
+  if (shown === v) return;
+  shown = v;
+  for (const id of ['lock', 'video', 'warn']) $(id).style.display = 'none';
+  if (v === 'lock') $('lock').style.display = 'flex';
+  if (v === 'video') $('video').style.display = 'block';
+  if (v === 'warn') $('warn').style.display = 'flex';
+  if (v !== 'lock') closeModal(true);
+  alf.setMode(v === 'lock' ? 'locked' : v === 'video' ? 'video' : v === 'warn' ? 'warn' : 'running');
+  reportClientStatus(v);
+  if (v === 'lock') setTimeout(() => { if ($('modal').style.display !== 'flex') $('vcode').focus(); }, 200);
+}
+
+function playVideo(kind) {
+  const src = media[kind]; if (!src) return false;
+  playing = true; setView('video');
+  const v = $('vid'); let finished = false;
+  const done = () => { if (finished) return; finished = true; clearTimeout(guard); v.pause(); v.removeAttribute('src'); v.load(); playing = false; };
+  const guard = setTimeout(done, 180000);
+  v.onended = done; v.onerror = done;
+  v.src = base() + src; v.muted = false;
+  v.play().catch(() => { v.muted = true; v.play().catch(done); });
+  return true;
+}
+
+function tick() {
+  if (!cfg || playing) return;
+  const rem = remaining();
+  const paused = !!(state && state.paused && state.remainingMs > 0);
+  const active = !!(state && !state.locked && !state.paused && rem > 0);
+
+  if (active) {
+    hadActive = true;
+    if (state.sessionId !== lastSession) {
+      lastSession = state.sessionId;
+      if (state.startedAgoMs < 20000 && playVideo('start')) return;
+    }
+    setView(rem <= cfg.warnMinutes * 60000 ? 'warn' : 'running');
+    if (shown === 'warn') $('wt').textContent = fmt(rem);
+    return;
+  }
+  if (paused) { hadActive = true; $('msg').textContent = 'Sesi dijeda — hubungi kasir'; setView('lock'); return; }
+  if (hadActive) {
+    hadActive = false;
+    if (playVideo('end')) return;
+  }
+  $('msg').textContent = state && state.sessionId ? 'Waktu habis — hubungi kasir atau masukkan voucher' : 'Hubungi kasir atau masukkan voucher';
+  setView('lock');
+}
+setInterval(tick, 400);
+
+const vcode = $('vcode');
+vcode.addEventListener('input', () => {
+  let c = vcode.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  vcode.value = c.length > 4 ? c.slice(0, 4) + '-' + c.slice(4) : c;
+});
+function redeem() {
+  const code = vcode.value.trim();
+  if (code.replace('-', '').length !== 8) { $('vres').textContent = 'Kode harus 8 karakter'; $('vres').className = 'bad'; return; }
+  if (!ws || ws.readyState !== 1) { $('vres').textContent = 'Belum terhubung ke Local Bridge'; $('vres').className = 'bad'; return; }
+  $('vbtn').disabled = true; $('vres').textContent = 'Memeriksa...'; $('vres').className = '';
+  ws.send(JSON.stringify({ type: 'redeem', requestId: String(Date.now()), code }));
+  setTimeout(() => { $('vbtn').disabled = false; }, 4000);
+}
+$('vbtn').onclick = redeem;
+vcode.addEventListener('keydown', e => { if (e.key === 'Enter') redeem(); });
+
+function openModal(html) { $('mbox').innerHTML = html; $('modal').style.display = 'flex'; }
+function closeModal(silent) { $('modal').style.display = 'none'; $('mbox').innerHTML = ''; if (!silent) setTimeout(() => vcode.focus(), 50); }
+function flash(text, ok) { const r = $('vres'); r.textContent = text; r.className = ok ? 'ok' : 'bad'; }
+
+function askPin(title) {
+  return new Promise(resolve => {
+    openModal(`<h2>${esc(title)}</h2><p class="hint">Masukkan PIN admin</p><input id="m_pin" type="password" autocomplete="off"><div id="m_err" class="bad"></div><div class="row"><button id="m_ok">OK</button><button id="m_cancel" class="g">Batal</button></div>`);
+    const inp = $('m_pin'); inp.focus();
+    const submit = async () => {
+      const r = await alf.verifyPin(inp.value);
+      if (r.ok) { closeModal(); resolve(true); return; }
+      $('m_err').textContent = r.locked ? `Terlalu banyak salah. Tunggu ${r.wait} detik.` : 'PIN salah';
+      inp.value = ''; inp.focus();
+    };
+    $('m_ok').onclick = submit;
+    inp.onkeydown = e => { if (e.key === 'Enter') submit(); else if (e.key === 'Escape') $('m_cancel').click(); };
+    $('m_cancel').onclick = () => { closeModal(); resolve(false); };
+  });
+}
+function askConfirm(text) {
+  return new Promise(resolve => {
+    openModal(`<h2>${esc(text)}</h2><div class="row"><button id="m_yes">Ya</button><button id="m_no" class="g">Batal</button></div>`);
+    $('m_no').focus();
+    $('m_yes').onclick = () => { closeModal(); resolve(true); };
+    $('m_no').onclick = () => { closeModal(); resolve(false); };
+  });
+}
+
+async function openSettings() {
+  S = await alf.getSettings();
+  openModal(`<h2>Pengaturan Klien PC</h2>
+    <label>Nama unit</label><input id="s_unit" value="${esc(S.unitName)}" maxlength="32">
+    <label>IP Local Bridge di LAN (kosongkan = cari otomatis UDP)</label><input id="s_host" value="${esc(S.serverHost)}" placeholder="contoh: 192.168.1.10" autocomplete="off">
+    <label>Port Local Bridge</label><input id="s_port" type="number" value="${esc(S.serverPort)}">
+    <div class="row"><button id="s_test" class="g">Tes koneksi LAN</button><span id="s_testres"></span></div>
+    <label>URL Server Online (opsional)</label><input id="s_online" value="${esc(S.onlineServerUrl || '')}" placeholder="https://billing.toko.com" autocomplete="off">
+    <label>Token Perangkat (opsional)</label><input id="s_token" type="password" value="${esc(S.clientToken || '')}" placeholder="unit_..." autocomplete="off">
+    <label>PIN admin baru (kosongkan jika tidak diganti)</label>
+    <input id="s_pin1" type="password" placeholder="4-12 karakter" autocomplete="new-password">
+    <input id="s_pin2" type="password" placeholder="Ulangi PIN baru" autocomplete="new-password" style="margin-top:8px">
+    <label>Peringatan sisa waktu (menit, 1-60)</label><input id="s_warn" type="number" min="1" max="60" value="${esc(S.warnMinutes || 5)}">
+    <label class="chk"><input type="checkbox" id="s_pwr" ${S.powerNeedsPin ? 'checked' : ''}> Restart / Shut Down butuh PIN admin</label>
+    <div class="row"><button id="s_pull" class="g">Ambil pengaturan dari Local Bridge</button></div>
+    <div id="s_msg"></div>
+    <div class="row"><button id="s_save">Simpan</button><button id="s_close" class="g">Tutup</button><button id="s_exit" class="r">Keluar aplikasi</button></div>`);
+  const msg = (t, ok) => { $('s_msg').textContent = t; $('s_msg').className = ok ? 'ok' : 'bad'; };
+  $('s_unit').focus();
+  $('s_test').onclick = async () => {
+    $('s_testres').textContent = 'Menguji...'; $('s_testres').className = '';
+    const r = await alf.testServer($('s_host').value, $('s_port').value);
+    $('s_testres').textContent = r.message; $('s_testres').className = r.ok ? 'ok' : 'bad';
+  };
+  $('s_save').onclick = async () => {
+    const p1 = $('s_pin1').value, p2 = $('s_pin2').value;
+    if ((p1 || p2) && p1 !== p2) return msg('PIN baru dan ulangannya tidak sama', false);
+    const r = await alf.saveSettings({
+      unitName: $('s_unit').value,
+      serverHost: $('s_host').value,
+      serverPort: $('s_port').value,
+      onlineServerUrl: $('s_online').value,
+      clientToken: $('s_token').value,
+      warnMinutes: $('s_warn').value,
+      powerNeedsPin: $('s_pwr').checked
+    });
+    if (!r.ok) return msg(r.error || 'Gagal menyimpan', false);
+    if (p1) { const c = await alf.changePin(p1); if (!c.ok) return msg(c.error, false); }
+    S = r.settings; $('s_pin1').value = ''; $('s_pin2').value = '';
+    msg('Tersimpan. Menghubungkan ulang ke Local Bridge...', true);
+  };
+  $('s_pull').onclick = async () => {
+    msg('Mengambil dari Local Bridge...', true);
+    const r = await alf.pullServer();
+    if (!r.ok) return msg(r.error || 'Gagal mengambil', false);
+    S = r.settings; $('s_warn').value = S.warnMinutes; $('s_pwr').checked = !!S.powerNeedsPin;
+    msg('Pengaturan awal berhasil diambil dari Local Bridge.', true);
+  };
+  $('s_close').onclick = () => closeModal();
+  $('s_exit').onclick = async () => {
+    if (!(await askConfirm('Keluar dari aplikasi klien?'))) return openSettings();
+    const r = await alf.exitApp(); if (r && r.ok === false) flash('Sesi admin habis, coba lagi', false);
+  };
+}
+$('gear').onclick = async () => { if (await askPin('Pengaturan')) openSettings(); };
+document.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.key === 'F12') $('gear').click(); });
+
+async function doPower(action, label) {
+  S = await alf.getSettings();
+  if (S.powerNeedsPin && !(await askPin(label))) return;
+  if (!(await askConfirm(`Yakin ${label} komputer ini?`))) return;
+  const r = await alf.power(action);
+  if (r && r.ok === false) flash(r.error || 'Gagal', false);
+  else flash(label + '...', true);
+}
+$('brestart').onclick = () => doPower('restart', 'Restart');
+$('bshut').onclick = () => doPower('shutdown', 'Shut Down');
+
+setView('lock');
+</script></body></html>

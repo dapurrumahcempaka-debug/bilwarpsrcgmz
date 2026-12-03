@@ -1,0 +1,9 @@
+{
+  "unitName": "PC-01",
+  "serverHost": "",
+  "serverPort": 3000,
+  "onlineServerUrl": "",
+  "clientToken": "",
+  "adminPin": "1234",
+  "warnMinutes": 5
+}

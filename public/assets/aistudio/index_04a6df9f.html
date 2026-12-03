@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RC Game Zone Biling</title>
+<link rel="icon" type="image/png" href="/ui/favicon.png">
+<style>
+/* ====== Tema 1: Gelap Modern (bawaan) ====== */
+:root,[data-ui-theme="gelap"]{
+  --bg:#070b1a;--bgA:#15204a;--bgB:#070b1a;--card:#121a33;--card2:#1a2442;--line:#27345e;--txt:#e8ecff;--mut:#8b97c4;
+  --pri:#4f8cff;--pri2:#7fb0ff;--ok:#3ccf8e;--warn:#f0a03c;--bad:#ef5b5b;--navbg:#0a1024;--radius:16px;--shadow:0 10px 28px -14px #000a;
+  --navw:216px;--acton:linear-gradient(90deg,#3d78ee,#59a8ff);
+}
+/* ====== Tema 2: Terang Bersih ====== */
+[data-ui-theme="terang"]{
+  --bg:#eef1fb;--bgA:#dde6ff;--bgB:#f6f8ff;--card:#ffffff;--card2:#eef1fb;--line:#dbe2f6;--txt:#1b2240;--mut:#6b7494;
+  --pri:#3d63d6;--pri2:#6f8ee8;--ok:#1f9d6b;--warn:#c97a12;--bad:#d4453c;--navbg:#ffffff;--radius:14px;--shadow:0 10px 24px -16px #3d63d633;
+  --navw:216px;--acton:linear-gradient(90deg,#3d63d6,#6f8ee8);
+}
+/* ====== Tema 3: Topbar Vibrant (menu di atas) ====== */
+[data-ui-theme="topbar"]{
+  --bg:#0b0f1f;--bgA:#2a0f55;--bgB:#060714;--card:#15102b;--card2:#1f1840;--line:#36285e;--txt:#f1ecff;--mut:#a79bd6;
+  --pri:#8b5cf6;--pri2:#22d3ee;--ok:#2ee6a8;--warn:#ffb648;--bad:#ff5a7a;--navbg:#140e2c;--radius:20px;--shadow:0 14px 30px -14px #00000090;
+  --navw:0;--acton:linear-gradient(90deg,#8b5cf6,#22d3ee);--navicon:0;
+}
+/* ====== Tema 4: Ringkas (sidebar ikon saja, hemat tempat) ====== */
+[data-ui-theme="ringkas"]{
+  --bg:#0a0e1c;--bgA:#101b3a;--bgB:#0a0e1c;--card:#121a33;--card2:#1a2442;--line:#27345e;--txt:#e8ecff;--mut:#8b97c4;
+  --pri:#36c3a4;--pri2:#6fe3cc;--ok:#3ccf8e;--warn:#f0a03c;--bad:#ef5b5b;--navbg:#0a1024;--radius:12px;--shadow:0 8px 20px -12px #000a;
+  --navw:64px;--acton:linear-gradient(135deg,#1f9d82,#36c3a4);--navicon:1;
+}
+/* ====== Tema 5: Kontras Profesional (datar, tegas, minim bayangan) ====== */
+[data-ui-theme="kontras"]{
+  --bg:#f4f5f7;--bgA:#f4f5f7;--bgB:#f4f5f7;--card:#ffffff;--card2:#f0f1f4;--line:#1b2240;--txt:#101223;--mut:#454a63;
+  --pri:#101223;--pri2:#454a63;--ok:#157a4f;--warn:#9a5c00;--bad:#b2241c;--navbg:#ffffff;--radius:4px;--shadow:none;
+  --navw:216px;--acton:#101223;--navicon:0;
+}
+/* ====== Tema 6: Sunset Hangat ====== */
+[data-ui-theme="sunset"]{
+  --bg:#1a0f12;--bgA:#4a1b2f;--bgB:#160a0d;--card:#24131a;--card2:#311a22;--line:#5e2e3a;--txt:#fff1ea;--mut:#d7a8a0;
+  --pri:#ff7a45;--pri2:#ffb648;--ok:#5fd68a;--warn:#ffcb5c;--bad:#ff5a7a;--navbg:#1f1217;--radius:18px;--shadow:0 12px 26px -14px #00000090;
+  --navw:216px;--acton:linear-gradient(90deg,#ff7a45,#ffb648);--navicon:0;
+}
+/* ====== Logo emas berkilau (Rumah Cempaka) ====== */
+.gold-logo{position:relative;display:block;width:100%;max-width:170px;margin:0 auto;aspect-ratio:720/792;filter:drop-shadow(0 0 10px #f5c8424d);animation:glGlow 4.5s ease-in-out infinite}
+.gold-logo img{display:block;width:100%;height:100%}
+.gl-shine{position:absolute;inset:0;-webkit-mask:url(/ui/logo-rc.png) center/100% 100% no-repeat;mask:url(/ui/logo-rc.png) center/100% 100% no-repeat;
+  background:linear-gradient(112deg,transparent 38%,#fff6c8aa 46%,#fffdf0 50%,#fff6c8aa 54%,transparent 62%) 0 0/300% 100% no-repeat;background-position:160% 0;mix-blend-mode:screen;animation:glShine 3.8s ease-in-out infinite}
+.gl-sp{position:absolute;width:15px;height:15px;margin:-7px 0 0 -7px;pointer-events:none;opacity:0;transform:scale(.2);
+  background:radial-gradient(circle,#fff 0 2px,transparent 3.5px),linear-gradient(90deg,transparent 38%,#fff 50%,transparent 62%) center/100% 2px no-repeat,linear-gradient(0deg,transparent 38%,#fff 50%,transparent 62%) center/2px 100% no-repeat;
+  filter:drop-shadow(0 0 3px #ffe68a);animation:glTwinkle 3.3s ease-in-out infinite}
+@keyframes glShine{0%{background-position:160% 0}55%,100%{background-position:-60% 0}}
+@keyframes glTwinkle{0%,100%{opacity:0;transform:scale(.2) rotate(0)}40%{opacity:1;transform:scale(1) rotate(45deg)}60%{opacity:0;transform:scale(.3) rotate(90deg)}}
+@keyframes glGlow{0%,100%{filter:drop-shadow(0 0 6px #f5c84233)}50%{filter:drop-shadow(0 0 14px #f5c84288)}}
+@media(prefers-reduced-motion:reduce){.gold-logo,.gl-shine,.gl-sp{animation:none}}
+nav h1{flex-direction:column;align-items:center;text-align:center;gap:4px}
+#login .gold-logo{max-width:150px;margin:0 auto 10px}
+/* ====== Tema 7: Neon Gaming (kartu ber-glow, kotak ringkasan berwarna) ====== */
+[data-ui-theme="neon"]{
+  --bg:#050a1f;--bgA:#17236b;--bgB:#050818;--card:#0a1230;--card2:#111b45;--line:#2a3a8a;--txt:#eaf0ff;--mut:#8fa0d8;
+  --pri:#2f8cff;--pri2:#22d3ee;--ok:#2cff8a;--warn:#ffc531;--bad:#ff4d6d;--navbg:#070d26;--radius:18px;--shadow:0 0 18px -6px #2f8cff88;
+  --navw:220px;--acton:linear-gradient(90deg,#1573ff,#22d3ee);--navicon:0;
+}
+/* ====== Tema 8: Violet & Merah (sidebar ikon + label, kartu berwarna menurut status) ====== */
+[data-ui-theme="violet"]{
+  --bg:#0b0d14;--bgA:#12152a;--bgB:#0b0d14;--card:#141826;--card2:#1b2033;--line:#252b40;--txt:#f1f2f8;--mut:#9097b3;
+  --pri:#8b3dff;--pri2:#b794ff;--ok:#22c55e;--warn:#eab308;--bad:#ef4444;--navbg:#080a11;--radius:12px;--shadow:none;
+  --navw:92px;--acton:#8b3dff;--navicon:1;
+}
+/* ====== Tema 9: Hitam Oranye ====== */
+[data-ui-theme="oranye"]{
+  --bg:#000;--bgA:#0c0c0c;--bgB:#000;--card:#0e0e0e;--card2:#171717;--line:#2a2a2a;--txt:#f5f5f5;--mut:#9a9a9a;
+  --pri:#ff9800;--pri2:#ffb74d;--ok:#4caf50;--warn:#ffb300;--bad:#ff6b6b;--navbg:#050505;--radius:12px;--shadow:none;
+  --navw:230px;--acton:#4a2a00;--navicon:0;
+}
+/* ====== Tema 10: Topbar Aqua (menu di atas, kartu gradasi biru-cyan) ====== */
+[data-ui-theme="aqua"]{
+  --bg:#0a0e17;--bgA:#0f1626;--bgB:#0a0e17;--card:#131a28;--card2:#1b2436;--line:#222c40;--txt:#eaf0fb;--mut:#8d99b3;
+  --pri:#4f6bff;--pri2:#22d3ee;--ok:#22c55e;--warn:#eab308;--bad:#ef4444;--navbg:#080b13;--radius:14px;--shadow:none;
+  --navw:0;--acton:#27314d;--navicon:0;
+}
+/* ====== Tema 11: Slate Warna-warni (kartu hijau = kosong, oranye = main, merah = habis) ====== */
+[data-ui-theme="slate"]{
+  --bg:#131a24;--bgA:#18202d;--bgB:#131a24;--card:#1a2230;--card2:#222c3d;--line:#2c3649;--txt:#e9eef7;--mut:#8f9bb2;
+  --pri:#3b82f6;--pri2:#60a5fa;--ok:#00c853;--warn:#f59e0b;--bad:#ef4444;--navbg:#171e2b;--radius:16px;--shadow:0 8px 20px -14px #000a;
+  --navw:230px;--acton:#243046;--navicon:0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 20% 0,var(--bgA),var(--bgB) 60%);color:var(--txt);font:14px/1.5 system-ui,Segoe UI,sans-serif;min-height:100vh;transition:background .25s,color .25s}
+.app{display:flex;min-height:100vh}
+nav{width:var(--navw);background:var(--navbg);border-right:1px solid var(--line);padding:16px 12px;flex-shrink:0;transition:all .2s}
+nav h1{font-size:16px;margin:0 6px 4px;color:var(--pri);display:flex;align-items:center;gap:8px}nav h1 small{display:block;color:var(--mut);font-weight:400;font-size:11px}
+.swatches{display:flex;gap:6px;margin:4px 6px 16px}
+.swatches button{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid var(--line);cursor:pointer}
+.swatches button.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset}
+.sw-gelap{background:radial-gradient(circle at 30% 30%,#7fb0ff,#15204a)}
+.sw-terang{background:radial-gradient(circle at 30% 30%,#ffffff,#9fb3ef)}
+.sw-topbar{background:radial-gradient(circle at 30% 30%,#22d3ee,#8b5cf6)}
+.sw-ringkas{background:radial-gradient(circle at 30% 30%,#6fe3cc,#101b3a)}
+.sw-kontras{background:radial-gradient(circle at 30% 30%,#ffffff,#101223)}
+.sw-sunset{background:radial-gradient(circle at 30% 30%,#ffb648,#4a1b2f)}
+.sw-neon{background:radial-gradient(circle at 30% 30%,#22d3ee,#17236b)}
+.sw-violet{background:radial-gradient(circle at 30% 30%,#b794ff,#8b3dff 55%,#ef4444)}
+.sw-oranye{background:radial-gradient(circle at 30% 30%,#ff9800,#000)}
+.sw-aqua{background:radial-gradient(circle at 30% 30%,#22d3ee,#4f6bff)}
+.sw-slate{background:radial-gradient(circle at 30% 30%,#ff7a00,#00c853)}
+nav a{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;color:var(--mut);cursor:pointer;margin-bottom:4px;font-weight:500;transition:background .15s,color .15s}
+nav a:hover{background:var(--card2);color:var(--txt)}
+nav a.on{background:var(--acton);color:#fff;box-shadow:var(--shadow)}
+main{flex:1;padding:20px 22px;overflow:auto}
+h2{margin:0 0 14px;font-size:19px;border-left:5px solid var(--pri);padding-left:11px;letter-spacing:.01em}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
+.unit .name{font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#555;display:inline-block;margin-right:5px}.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.time{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;margin:8px 0}
+.time.idle{color:var(--mut);font-size:20px}.time.low{color:var(--bad)}.time.pause{color:var(--warn)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+button,select,input{font:inherit;color:var(--txt);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+button{cursor:pointer;background:var(--pri);border:0;font-weight:600;transition:filter .15s,transform .1s}button:hover{filter:brightness(1.08)}button:active{transform:scale(.97)}
+button.g{background:var(--card2);border:1px solid var(--line);color:var(--txt)}button.r{background:var(--bad)}button.o{background:var(--ok);color:#06231a}button.w{background:var(--warn);color:#2a1a00}
+button.s{padding:5px 9px;font-size:12px}
+input,select{width:100%}label{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;display:block;margin:8px 0 3px}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--mut);font-size:11px;text-transform:uppercase;padding:9px 8px;background:var(--card2);border-radius:8px}td{padding:9px 8px;border-bottom:1px solid var(--line)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;margin-bottom:14px}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}.modal.show{display:flex}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;width:min(460px,92vw);max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}.stat b{display:block;font-size:22px;margin-top:4px}
+.empty{color:var(--mut);text-align:center;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 15px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px}
+.usize{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--mut)}
+.usize input[type=range]{width:130px;padding:0;border:0;background:none;accent-color:var(--pri)}
+.usize button{padding:2px 10px}.usize b{min-width:44px;text-align:center;color:var(--txt);cursor:pointer}
+#ugrid{--u-min:250px;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u-min) * var(--u-scale,1)),1fr))}
+#ugrid .card.unit{zoom:var(--u-scale,1)}
+.tb-user,.u-ok,.u-sub,.u-mon,.u-badge,.u-img,.kimg,.kbar,.ic{display:none}
+.u-title{display:flex;align-items:center;gap:8px}.u-body{display:block}.kpi{position:relative}
+.kpi i{font-style:normal;font-size:26px}.kpi b{display:block;font-size:21px;line-height:1.15}.kpi span{color:var(--mut);font-size:12px}
+#login{position:fixed;inset:0;background:radial-gradient(circle at 20% 0,var(--bgA),var(--bgB) 60%);display:flex;align-items:center;justify-content:center;z-index:99}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:10px;display:none;z-index:100;box-shadow:var(--shadow)}
+/* ---- tata letak khusus tema Ringkas: sidebar ikon saja, label disembunyikan (muncul sbg tooltip) ---- */
+[data-ui-theme="ringkas"] nav{align-items:center}
+[data-ui-theme="ringkas"] nav h1{margin:0 0 6px}[data-ui-theme="ringkas"] nav h1 .gold-logo{max-width:44px}
+[data-ui-theme="ringkas"] nav h1 small{display:none}
+[data-ui-theme="ringkas"] .swatches{flex-direction:column}
+[data-ui-theme="ringkas"] nav a{justify-content:center;padding:12px;font-size:18px}
+[data-ui-theme="ringkas"] nav a .lbl{display:none}
+/* ---- tata letak khusus tema Kontras: tegas, kotak, tanpa bayangan ---- */
+[data-ui-theme="kontras"] .card,[data-ui-theme="kontras"] .pill,[data-ui-theme="kontras"] .modal .box{box-shadow:none;border-width:1.5px}
+[data-ui-theme="kontras"] nav a.on{color:#fff}
+[data-ui-theme="kontras"] button{border-radius:3px}
+/* ---- tata letak khusus tema Topbar: menu pindah ke atas, bukan di samping ---- */
+:is([data-ui-theme="topbar"],[data-ui-theme="aqua"]) .app{flex-direction:column}
+:is([data-ui-theme="topbar"],[data-ui-theme="aqua"]) nav{width:100%;display:flex;align-items:center;gap:14px;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px 18px;white-space:nowrap}
+:is([data-ui-theme="topbar"],[data-ui-theme="aqua"]) nav h1{margin:0;white-space:nowrap;flex-direction:row}
+:is([data-ui-theme="topbar"],[data-ui-theme="aqua"]) nav h1 .gold-logo{width:46px;max-width:46px;margin:0}
+:is([data-ui-theme="topbar"],[data-ui-theme="aqua"]) nav h1 small{display:none}
+:is([data-ui-theme="topbar"],[data-ui-theme="aqua"]) .swatches{margin:0}
+:is([data-ui-theme="topbar"],[data-ui-theme="aqua"]) nav a{margin-bottom:0;padding:9px 15px;border-radius:999px}
+:is([data-ui-theme="topbar"],[data-ui-theme="aqua"]) .card{border-radius:var(--radius)}
+/* ---- Neon Gaming: disamakan dengan mockup RC Game Zone Billing ---- */
+body[data-ui-theme="neon"]{background:radial-gradient(ellipse at 18% 0,#1a2a78 0,#0a1140 38%,#050a24 72%);background-attachment:fixed}
+body[data-ui-theme="neon"]::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:
+  linear-gradient(118deg,transparent 66.2%,#2f8cff66 66.5%,#8fd0ff 67%,#2f8cff44 67.6%,transparent 68.2%),
+  linear-gradient(122deg,transparent 72%,#8b3dff55 72.3%,#b14fff 72.8%,transparent 73.6%),
+  linear-gradient(0deg,#2a63ff55,transparent 9%),radial-gradient(circle at 100% 20%,#6a2cff55,transparent 35%)}
+body[data-ui-theme="neon"]::after{content:"";position:fixed;right:0;bottom:0;width:min(46vw,620px);height:calc(min(46vw,620px)*.4655);background:url(/ui/art_br.png) right bottom/100% 100% no-repeat;mix-blend-mode:screen;pointer-events:none;z-index:0;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28%),linear-gradient(0deg,#000 65%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 28%),linear-gradient(0deg,#000 65%,transparent 100%);mask-composite:intersect}
+[data-ui-theme="neon"] .app{position:relative;z-index:1}
+[data-ui-theme="neon"] main>*{position:relative;z-index:1}
+[data-ui-theme="neon"] main::before{content:"";position:fixed;left:calc(var(--navw) + 110px);bottom:78px;width:140px;height:114px;background:url(/ui/ps_logo.png) center/contain no-repeat;opacity:.85;pointer-events:none;z-index:0}
+[data-ui-theme="neon"] main{padding:14px 26px 40px}
+/* sidebar */
+[data-ui-theme="neon"] nav{position:sticky;top:0;height:100vh;align-self:flex-start;display:flex;flex-direction:column;overflow:auto;scrollbar-width:none;padding:0;background:linear-gradient(180deg,#0a1546 0,#070e30 55%,#050a24);border-right:1px solid #1d3fa8;box-shadow:6px 0 30px -12px #2f8cff88;z-index:2}
+[data-ui-theme="neon"] nav::-webkit-scrollbar{display:none}
+[data-ui-theme="neon"] nav h1{margin:0;padding:16px 22px 8px;flex-shrink:0}
+[data-ui-theme="neon"] nav h1 .gold-logo{max-width:170px}
+[data-ui-theme="neon"] nav h1 small{display:none}
+[data-ui-theme="neon"] nav a{font-size:0;display:flex;align-items:center;gap:16px;flex-shrink:0;padding:9px 22px;margin:0 0 2px;border-radius:0;color:#e1eaff;font-weight:600}
+[data-ui-theme="neon"] nav a .lbl{font-size:16px}
+[data-ui-theme="neon"] nav a::before{content:"";width:34px;height:34px;flex:none;background:center/contain no-repeat}
+[data-ui-theme="neon"] nav a[data-t="rental"]::before{background-image:url(/ui/m_rental.png)}
+[data-ui-theme="neon"] nav a[data-t="aktif"]::before{background-image:url(/ui/m_aktif.png)}
+[data-ui-theme="neon"] nav a[data-t="fnb"]::before{background-image:url(/ui/m_fnb.png)}
+[data-ui-theme="neon"] nav a[data-t="member"]::before{background-image:url(/ui/m_member.png)}
+[data-ui-theme="neon"] nav a[data-t="tarif"]::before{background-image:url(/ui/m_tarif.png)}
+[data-ui-theme="neon"] nav a[data-t="promo"]::before{background-image:url(/ui/m_promo.png)}
+[data-ui-theme="neon"] nav a[data-t="voucher"]::before{background-image:url(/ui/m_voucher.png)}
+[data-ui-theme="neon"] nav a[data-t="media"]::before{background-image:url(/ui/m_klien.png)}
+[data-ui-theme="neon"] nav a[data-t="update"]::before{background-image:url(/ui/m_update.png)}
+[data-ui-theme="neon"] nav a[data-t="laporan"]::before{background-image:url(/ui/m_laporan.png)}
+[data-ui-theme="neon"] nav a[data-t="setting"]::before{background-image:url(/ui/m_setting.png)}
+[data-ui-theme="neon"] nav a[data-t="promo"]::after{content:"Promo";margin-left:auto;background:#f5b800;color:#2a1a00;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px}
+[data-ui-theme="neon"] nav a[data-t="voucher"]{margin:12px 18px 2px;padding:14px 4px 9px;border-top:1px solid #24418f}
+[data-ui-theme="neon"] nav a.on{background:linear-gradient(90deg,#0b57e8,#1f8bff);color:#fff;box-shadow:none;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%)}
+[data-ui-theme="neon"] nav a:hover:not(.on){background:#10205f}
+[data-ui-theme="neon"] nav::after{content:"";display:block;flex-shrink:0;margin-top:auto;height:140px;background:url(/ui/side_br.png) center bottom/100% auto no-repeat;position:sticky;bottom:0}
+/* bar atas */
+[data-ui-theme="neon"] main>.bar.topbar{background:linear-gradient(90deg,#0b1445cc,#0a1238cc);border:1px solid #1f3a9a;border-radius:14px;padding:6px 16px;gap:0;margin-bottom:16px;min-height:54px;flex-wrap:nowrap}
+[data-ui-theme="neon"] .topbar .pill{background:none;border:0;box-shadow:none;border-radius:0;font-size:16px;color:#eaf0ff;padding:6px 18px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+[data-ui-theme="neon"] #clock::before,[data-ui-theme="neon"] #syncpill::before{content:"";width:28px;height:28px;background:center/contain no-repeat}
+[data-ui-theme="neon"] #clock::before{background-image:url(/ui/cal.png)}
+[data-ui-theme="neon"] #syncpill::before{background-image:url(/ui/people.png)}
+[data-ui-theme="neon"] #syncpill{border-left:1px solid #2a3a8a;margin-left:8px;padding-left:22px}
+[data-ui-theme="neon"] .tb-user{display:flex;align-items:center;gap:10px;margin-left:auto}
+[data-ui-theme="neon"] .tb-user img{width:40px;height:40px;object-fit:contain}
+[data-ui-theme="neon"] .tb-user b{display:block;font-size:15px;line-height:1.15}
+[data-ui-theme="neon"] .tb-user span{font-size:12px;color:#cfe0ff;display:flex;align-items:center}
+/* judul halaman */
+[data-ui-theme="neon"] main h2{border:0;padding:0;margin:0 0 14px;font-size:36px;font-weight:800;display:flex;align-items:center;width:max-content;max-width:100%;background:linear-gradient(90deg,#fff 55%,#35d6ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+[data-ui-theme="neon"] main h2::before{content:"";flex:none;width:12px;height:30px;margin-right:36px;background:#2fa8ff;transform:skewX(-22deg);box-shadow:20px 0 0 -2px #5f8cff}
+[data-ui-theme="neon"] #t-rental .bar button{border-radius:999px;padding:11px 26px 11px 22px;font-size:17px;font-weight:700;background:linear-gradient(90deg,#1573ff,#32a8ff);box-shadow:0 0 18px -2px #2f8cffcc}
+[data-ui-theme="neon"] #t-rental .bar .usize button{padding:2px 10px;font-size:14px;font-weight:700;background:#0c1538;border:1px solid #3d4b8c;box-shadow:none;border-radius:8px}
+[data-ui-theme="neon"] .usize{background:#0b1445cc;border-color:#1f3a9a;color:#cfe0ff}
+/* kotak ringkasan */
+[data-ui-theme="neon"] .kpis{gap:22px;margin:6px 0 24px}
+[data-ui-theme="neon"] .kpi{padding:16px 20px 24px;border-radius:16px;gap:18px;min-height:112px;border:1.5px solid currentColor;box-shadow:0 0 16px -4px currentColor;color:#2f8cff}
+[data-ui-theme="neon"] .kpi .kemo{display:none}
+[data-ui-theme="neon"] .kimg{display:block;width:62px;height:62px;object-fit:contain;flex:none}
+[data-ui-theme="neon"] .kpi b{font-size:34px;font-weight:700;line-height:1;color:#fff}
+[data-ui-theme="neon"] .kpi span{font-size:18px;color:#fff}
+[data-ui-theme="neon"] .kbar{display:block;position:absolute;left:18px;right:18px;bottom:11px;height:5px;border-radius:3px;background:#ffffff1c}
+[data-ui-theme="neon"] .kbar i{display:block;height:100%;border-radius:3px;background:currentColor;box-shadow:0 0 8px currentColor}
+[data-ui-theme="neon"] .kpi.k1{background:linear-gradient(135deg,#0c2a78,#0a1a52)}
+[data-ui-theme="neon"] .kpi.k2{color:#2cff8a;background:linear-gradient(135deg,#07391f,#06241a)}
+[data-ui-theme="neon"] .kpi.k3{color:#b14fff;background:linear-gradient(135deg,#2a1060,#1a0a45)}
+[data-ui-theme="neon"] .kpi.k4{color:#ffc531;background:linear-gradient(135deg,#4a3306,#2a1d05)}
+[data-ui-theme="neon"] .kpi.k4 b{color:#ffd24a}
+/* kartu unit */
+[data-ui-theme="neon"] #ugrid{--u-min:540px;gap:26px}
+[data-ui-theme="neon"] .card:not(.unit){border:1.5px solid #2f8cff;box-shadow:0 0 16px -6px #2f8cff99}
+[data-ui-theme="neon"] .card.unit{position:relative;overflow:hidden;padding:20px 22px 24px;border-radius:20px;background:linear-gradient(160deg,#0b1a52,#07102f 70%);border:2px solid #23b7ff;box-shadow:0 0 22px -2px #23b7ffaa,inset 0 0 30px -18px #23b7ff;color:#23b7ff}
+[data-ui-theme="neon"] .card.unit[data-kind="tv"]{border-color:#b14fff;box-shadow:0 0 22px -2px #b14fffaa,inset 0 0 30px -18px #b14fff;color:#b14fff}
+[data-ui-theme="neon"] .card.unit[data-st="low"],[data-ui-theme="neon"] .card.unit[data-st="done"]{border-color:#ff4d6d;box-shadow:0 0 22px -2px #ff4d6dbb;color:#ff4d6d}
+[data-ui-theme="neon"] .card.unit::after{content:"";position:absolute;right:12px;bottom:9px;width:46px;height:13px;background:repeating-linear-gradient(115deg,currentColor 0 3px,transparent 3px 8px);opacity:.85}
+[data-ui-theme="neon"] .card.unit>*{color:#eaf0ff}
+[data-ui-theme="neon"] .card.unit .name{font-size:34px;font-weight:800;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+[data-ui-theme="neon"] .u-title{gap:14px}
+[data-ui-theme="neon"] .u-mon{display:block;width:40px;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Crect x='3' y='3' width='34' height='22' rx='3' fill='none' stroke='white' stroke-width='3'/%3E%3Cpath d='M14 32h12M20 25v7' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+[data-ui-theme="neon"] .u-badge{display:inline-block;font-size:15px;font-weight:700;padding:4px 18px;border-radius:999px;color:#fff;background:linear-gradient(#1c7cff,#0f5be0);box-shadow:0 0 12px -2px #1c7cff}
+[data-ui-theme="neon"] .card.unit[data-kind="tv"] .u-badge{background:linear-gradient(#8f3dff,#6a22d8);box-shadow:0 0 12px -2px #8f3dff}
+[data-ui-theme="neon"] .card.unit .name .pill{font-size:16px;font-weight:500;padding:8px 20px;background:#08102e;border:1px solid #3b4a8f;color:#fff;box-shadow:none}
+[data-ui-theme="neon"] .u-body{display:flex;gap:22px;align-items:center;position:relative}
+[data-ui-theme="neon"] .u-watch{position:absolute;left:10px;bottom:10px;width:38px;height:38px;padding:0!important;border-radius:50%!important;font-size:0!important;background:#050a24cc!important;border:1px solid #3b6bff!important;display:flex;align-items:center;justify-content:center}
+[data-ui-theme="neon"] .u-watch::before{content:"👁️";font-size:18px}
+[data-ui-theme="neon"] .u-img{display:block;flex:none;width:250px;height:208px;border-radius:16px;background:center/cover no-repeat;box-shadow:0 0 18px -4px #2f8cff}
+[data-ui-theme="neon"] .card.unit[data-kind="tv"] .u-img{box-shadow:0 0 18px -4px #8f3dff}
+[data-ui-theme="neon"] .u-info{flex:1;min-width:0}
+[data-ui-theme="neon"] .u-cat{display:none}
+[data-ui-theme="neon"] .u-stat{display:flex;align-items:center;gap:14px}
+[data-ui-theme="neon"] .u-ok{display:block;width:48px;height:48px;flex:none}
+[data-ui-theme="neon"] .card.unit .time{margin:0;line-height:1.1}
+[data-ui-theme="neon"] .card.unit[data-st="idle"] .time{font-size:40px;font-weight:800;color:#35e057}
+[data-ui-theme="neon"] .card.unit:not([data-st="idle"]) .time{font-size:44px;color:#35e0ff;text-shadow:0 0 14px #35e0ff88}
+[data-ui-theme="neon"] .card.unit[data-st="low"] .time,[data-ui-theme="neon"] .card.unit[data-st="done"] .time{color:#ff4d6d;text-shadow:0 0 14px #ff4d6d88}
+[data-ui-theme="neon"] .card.unit[data-st="pause"] .time{color:#ffc531;text-shadow:none}
+[data-ui-theme="neon"] .u-sub{display:block;color:#cfd8ff;font-size:17px;margin-top:2px}
+[data-ui-theme="neon"] .u-info .row{margin-top:18px;gap:14px}
+[data-ui-theme="neon"] .u-info .row button{border-radius:999px;font-weight:700}
+[data-ui-theme="neon"] .u-info .row button.s{padding:9px 16px;font-size:15px}
+[data-ui-theme="neon"] .u-start,[data-ui-theme="neon"] .u-del{padding:14px 28px;font-size:21px}
+[data-ui-theme="neon"] .u-start{background:linear-gradient(90deg,#1573ff,#2e9bff);box-shadow:0 0 16px -2px #2f8cffcc}
+[data-ui-theme="neon"] .u-del{background:#0c1538;border:1.5px solid #3d4b8c;color:#fff;box-shadow:none}
+[data-ui-theme="neon"] .ic{display:inline}
+[data-ui-theme="neon"] button{box-shadow:0 0 12px -3px var(--pri)}
+[data-ui-theme="neon"] button.g{box-shadow:none}
+@media(max-width:900px){[data-ui-theme="neon"] #ugrid{grid-template-columns:1fr}[data-ui-theme="neon"] .u-body{flex-direction:column;align-items:stretch}[data-ui-theme="neon"] .u-img{width:100%}}
+@media(max-width:700px){[data-ui-theme="neon"] nav{position:static;height:auto;flex-direction:row;overflow:auto}[data-ui-theme="neon"] nav h1,[data-ui-theme="neon"] nav::after{display:none}[data-ui-theme="neon"] main::before,body[data-ui-theme="neon"]::after{display:none}}
+/* ---- Violet & Merah: sidebar sempit (ikon di atas label), kartu penuh warna ---- */
+[data-ui-theme="violet"] nav{padding:12px 6px;text-align:center}
+[data-ui-theme="violet"] nav h1{margin:0 0 12px}
+[data-ui-theme="violet"] nav h1 .gold-logo{max-width:70px}
+[data-ui-theme="violet"] nav h1 small{display:none}
+[data-ui-theme="violet"] .swatches{flex-direction:column;align-items:center;margin:0 0 10px}
+[data-ui-theme="violet"] nav a{flex-direction:column;gap:2px;padding:9px 2px;font-size:19px;border-radius:8px;text-align:center;justify-content:center}
+[data-ui-theme="violet"] nav a .lbl{font-size:10px;line-height:1.1}
+[data-ui-theme="violet"] nav a.on{background:#1b2033;color:#b794ff;box-shadow:none}
+[data-ui-theme="violet"] .card.unit{border:0}
+[data-ui-theme="violet"] .card.unit[data-st="run"],[data-ui-theme="violet"] .card.unit[data-st="low"]{background:linear-gradient(135deg,#7c2cff,#a98bff)}
+[data-ui-theme="violet"] .card.unit[data-st="pause"]{background:linear-gradient(135deg,#b45309,#f59e0b)}
+[data-ui-theme="violet"] .card.unit[data-st="done"]{background:#ef4444}
+[data-ui-theme="violet"] .card.unit[data-st="idle"]{background:#111522;border:1px solid var(--line)}
+[data-ui-theme="violet"] .card.unit:not([data-st="idle"]) .time{display:inline-block;background:#fff;color:#7c2cff;border-radius:8px;padding:2px 12px;font-size:22px}
+[data-ui-theme="violet"] .card.unit[data-st="done"] .time,[data-ui-theme="violet"] .card.unit[data-st="low"] .time{color:#ef4444}
+[data-ui-theme="violet"] .card.unit[data-st="pause"] .time{color:#b45309}
+/* ---- Hitam Oranye ---- */
+[data-ui-theme="oranye"] nav a.on{background:#4a2a00;color:#ff9800;box-shadow:none}
+[data-ui-theme="oranye"] nav h1{color:#ff9800}
+[data-ui-theme="oranye"] button{color:#1a0f00}
+[data-ui-theme="oranye"] button.g{color:var(--txt)}
+[data-ui-theme="oranye"] button.r,[data-ui-theme="oranye"] button.o{color:#fff}
+[data-ui-theme="oranye"] .kpi i{background:#1f1405;border-radius:12px;padding:8px;font-size:20px}
+[data-ui-theme="oranye"] .card.unit[data-st="run"]{border-color:#ff9800}
+[data-ui-theme="oranye"] .card.unit[data-st="run"] .time{color:#ff9800}
+[data-ui-theme="oranye"] .card.unit[data-st="done"]{border-color:#ff6b6b}
+/* ---- Topbar Aqua: kartu gradasi, timer besar ---- */
+[data-ui-theme="aqua"] nav a.on{color:#22d3ee}
+[data-ui-theme="aqua"] .time{font-family:Consolas,"Courier New",monospace;font-size:34px;letter-spacing:.08em}
+[data-ui-theme="aqua"] .card.unit[data-st="run"],[data-ui-theme="aqua"] .card.unit[data-st="low"]{background:linear-gradient(135deg,#6366f1,#22d3ee);border:0}
+[data-ui-theme="aqua"] .card.unit[data-st="pause"]{background:linear-gradient(135deg,#b45309,#f59e0b);border:0}
+[data-ui-theme="aqua"] .card.unit[data-st="done"]{background:#1a0f14;border-color:#7a2433}
+[data-ui-theme="aqua"] .card.unit[data-st="done"] .time{color:#ef4444}
+/* ---- Slate Warna-warni ---- */
+[data-ui-theme="slate"] nav a.on{background:#243046;color:#60a5fa;box-shadow:none}
+[data-ui-theme="slate"] .time{font-family:Consolas,"Courier New",monospace;letter-spacing:.06em}
+[data-ui-theme="slate"] .card.unit{border:0}
+[data-ui-theme="slate"] .card.unit[data-st="idle"]{background:linear-gradient(135deg,#00c853,#2de37f)}
+[data-ui-theme="slate"] .card.unit[data-st="run"]{background:linear-gradient(135deg,#ff7a00,#ff9a3c)}
+[data-ui-theme="slate"] .card.unit[data-st="low"],[data-ui-theme="slate"] .card.unit[data-st="done"]{background:linear-gradient(135deg,#dc2626,#f87171)}
+[data-ui-theme="slate"] .card.unit[data-st="pause"]{background:linear-gradient(135deg,#d97706,#fbbf24)}
+[data-ui-theme="slate"] .card.unit .time,[data-ui-theme="slate"] .card.unit .time.idle,[data-ui-theme="slate"] .card.unit .time.low,[data-ui-theme="slate"] .card.unit .time.pause{color:#fff}
+/* kartu penuh warna (violet, aqua, slate): teks putih, tombol transparan */
+:is([data-ui-theme="violet"],[data-ui-theme="aqua"],[data-ui-theme="slate"]) .card.unit:not([data-st="idle"]) div[style],
+[data-ui-theme="slate"] .card.unit[data-st="idle"] div[style]{color:#ffffffd9!important}
+:is([data-ui-theme="violet"],[data-ui-theme="aqua"],[data-ui-theme="slate"]) .card.unit:not([data-st="idle"]) button.g,
+[data-ui-theme="slate"] .card.unit[data-st="idle"] button.g{background:#ffffff2e;color:#fff;border:0}
+[data-ui-theme="slate"] .card.unit[data-st="idle"] button:not(.g){background:#fff;color:#067a36}
+:is([data-ui-theme="violet"],[data-ui-theme="aqua"],[data-ui-theme="slate"]) .card.unit:not([data-st="idle"]) .pill,
+[data-ui-theme="slate"] .card.unit[data-st="idle"] .pill{background:#0000002e;border-color:#ffffff40;color:#fff}
+@media(max-width:700px){.app{flex-direction:column}nav{width:100%!important;display:flex;overflow:auto;gap:4px;border-right:0;border-bottom:1px solid var(--line)}nav h1{display:none}nav a{white-space:nowrap}}
+</style>
+</head>
+<body>
+<div id="login"><div class="card" style="width:300px"><span class="gold-logo"><img src="/ui/logo-rc.png" alt="Rumah Cempaka"><i class="gl-shine"></i><i class="gl-sp" style="left:31.7%;top:8.1%;animation-delay:0.00s"></i><i class="gl-sp" style="left:10.3%;top:29.9%;animation-delay:0.55s"></i><i class="gl-sp" style="left:82.6%;top:28.9%;animation-delay:1.10s"></i><i class="gl-sp" style="left:46.9%;top:42.9%;animation-delay:1.65s"></i><i class="gl-sp" style="left:26.9%;top:60.0%;animation-delay:2.20s"></i><i class="gl-sp" style="left:78.8%;top:56.8%;animation-delay:2.75s"></i><i class="gl-sp" style="left:16.7%;top:88.6%;animation-delay:0.00s"></i><i class="gl-sp" style="left:63.1%;top:88.9%;animation-delay:0.55s"></i></span><h2 style="text-align:center">RC Game Zone Biling</h2><label>PIN Kasir</label><input id="pin" type="password" autofocus><div class="row"><button onclick="doLogin()" style="width:100%">Masuk</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<div class="app">
+<nav>
+  <h1><span class="gold-logo"><img src="/ui/logo-rc.png" alt="Rumah Cempaka"><i class="gl-shine"></i><i class="gl-sp" style="left:31.7%;top:8.1%;animation-delay:0.00s"></i><i class="gl-sp" style="left:10.3%;top:29.9%;animation-delay:0.55s"></i><i class="gl-sp" style="left:82.6%;top:28.9%;animation-delay:1.10s"></i><i class="gl-sp" style="left:46.9%;top:42.9%;animation-delay:1.65s"></i><i class="gl-sp" style="left:26.9%;top:60.0%;animation-delay:2.20s"></i><i class="gl-sp" style="left:78.8%;top:56.8%;animation-delay:2.75s"></i><i class="gl-sp" style="left:16.7%;top:88.6%;animation-delay:0.00s"></i><i class="gl-sp" style="left:63.1%;top:88.9%;animation-delay:0.55s"></i></span><small id="srv"></small></h1>
+  <a data-t="rental" class="on" title="Rental">🕹️ <span class="lbl">Rental</span></a><a data-t="aktif" title="Transaksi Aktif">⏱️ <span class="lbl">Transaksi Aktif</span></a><a data-t="fnb" title="FNB">🍔 <span class="lbl">FNB</span></a>
+  <a data-t="member" title="Membership">👤 <span class="lbl">Membership</span></a><a data-t="tarif" title="Tarif Rental">💳 <span class="lbl">Tarif Rental</span></a><a data-t="promo" title="Promo Rental">🏷️ <span class="lbl">Promo Rental</span></a>
+  <a data-t="voucher" title="Voucher">🎟️ <span class="lbl">Voucher</span></a><a data-t="media" title="Tampilan Klien">🖥️ <span class="lbl">Tampilan Klien</span></a><a data-t="update" title="Update TV">📲 <span class="lbl">Update TV</span></a><a data-t="laporan" title="Laporan">📊 <span class="lbl">Laporan</span></a><a data-t="setting" title="Pengaturan">⚙️ <span class="lbl">Pengaturan</span></a>
+</nav>
+<main>
+  <div class="bar topbar"><span class="pill" id="clock"></span><span class="pill" id="syncpill"></span><div class="tb-user"><img src="/ui/avatar.png" alt=""><div><b>Administrator</b><span id="tbstate"><i class="dot on"></i>Online</span></div></div></div>
+  <section id="t-rental"></section><section id="t-aktif" hidden></section><section id="t-fnb" hidden></section>
+  <section id="t-member" hidden></section><section id="t-tarif" hidden></section><section id="t-promo" hidden></section>
+  <section id="t-voucher" hidden></section><section id="t-media" hidden></section><section id="t-update" hidden></section><section id="t-laporan" hidden></section><section id="t-setting" hidden></section>
+</main>
+</div>
+
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const rp = n => 'Rp ' + (n || 0).toLocaleString('id-ID');
+let PIN = sessionStorage.getItem('pin') || '';
+let UNITS = [], CATS = [], FNB = [], tab = 'rental';
+
+// ---- tampilan dashboard (lokal di browser kasir ini saja, tidak memengaruhi layar TV/PC) ----
+function applyUiTheme(name) {
+  document.body.dataset.uiTheme = name;
+  document.querySelectorAll('.swatches [data-ui]').forEach(b => b.classList.toggle('on', b.dataset.ui === name));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.swatches [data-ui]');
+  if (b) { localStorage.setItem('uiTheme', b.dataset.ui); applyUiTheme(b.dataset.ui); }
+});
+applyUiTheme(localStorage.getItem('uiTheme') || 'gelap');
+
+async function api(path, method = 'GET', body) {
+  const r = await fetch('/api' + path, { method, headers: { 'Content-Type': 'application/json', 'x-pin': PIN }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { sessionStorage.removeItem('pin'); $('#login').style.display = 'flex'; throw new Error('PIN salah'); }
+  if (!r.ok) { toast(j.error || 'Gagal'); throw new Error(j.error); }
+  return j;
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', 3000); }
+function fmt(ms) { const s = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return [h, m, s % 60].map(x => String(x).padStart(2, '0')).join(':'); }
+function modal(html) { $('#mbox').innerHTML = html; $('#modal').classList.add('show'); }
+function closeModal() { stopWatch(); $('#modal').classList.remove('show'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+async function doLogin() {
+  PIN = $('#pin').value; sessionStorage.setItem('pin', PIN);
+  try { await api('/units'); $('#login').style.display = 'none'; boot(); } catch (e) { toast('PIN salah'); }
+}
+$('#pin').addEventListener('keydown', e => e.key === 'Enter' && doLogin());
+
+document.querySelectorAll('nav a').forEach(a => a.onclick = () => {
+  document.querySelectorAll('nav a').forEach(x => x.classList.remove('on')); a.classList.add('on');
+  tab = a.dataset.t; document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== 't-' + tab); load[tab] && load[tab]();
+});
+
+// ---- WebSocket realtime ----
+let ws;
+function connectWS() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onmessage = e => { const m = JSON.parse(e.data); if (m.type === 'tick') { UNITS = m.units; renderTick(m.pendingSync); } else if (m.type === 'screen' && m.unitId === WATCH) showFrame(m); };
+  ws.onopen = () => { setOnline(true); ws.send(JSON.stringify({ type: 'hello', role: 'admin', pin: PIN })); if (WATCH) ws.send(JSON.stringify({ type: 'watch', unitId: WATCH, width: 1280 })); };
+  ws.onclose = () => { setOnline(false); setTimeout(connectWS, 2000); };
+}
+function setOnline(on) { const e = document.getElementById('tbstate'); if (e) e.innerHTML = `<i class="dot ${on ? 'on' : ''}"></i>${on ? 'Online' : 'Offline'}`; }
+setInterval(() => { const d = new Date(); $('#clock').textContent = d.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }) + ' pukul ' + d.toLocaleTimeString('id-ID'); }, 1000);
+
+function renderTick(pending) {
+  $('#syncpill').textContent = pending ? `Antrian Sheets: ${pending}` : 'Sheets: sinkron';
+  if (tab === 'rental') renderRental();
+  if (tab === 'aktif') renderAktif();
+  if (tab === 'update') renderUpdateUnits();
+}
+
+// ---- ukuran kotak unit (disimpan di browser kasir ini) ----
+let USCALE = parseInt(localStorage.getItem('unitScale'), 10) || 100;
+function applyUScale(v) {
+  USCALE = Math.min(150, Math.max(50, Math.round(v)));
+  document.body.style.setProperty('--u-scale', USCALE / 100);
+  localStorage.setItem('unitScale', USCALE);
+  const r = $('#uscale'); if (r) r.value = USCALE;
+  const l = $('#uscaleV'); if (l) l.textContent = USCALE + '%';
+}
+function uScale(d) { applyUScale(USCALE + d); }
+document.addEventListener('input', e => { if (e.target.id === 'uscale') applyUScale(+e.target.value); });
+applyUScale(USCALE);
+
+// ---- ringkasan di atas halaman Rental ----
+let TODAY = { count: 0, total: 0 };
+async function refreshToday() { try { const r = await api('/report'); TODAY = { count: r.count, total: r.total }; } catch (e) {} renderKpis(); }
+function renderKpis() {
+  const el = $('#kpis'); if (!el) return;
+  const used = UNITS.filter(u => u.session).length, tot = UNITS.length || 1, free = UNITS.length - used;
+  const w = n => Math.max(8, Math.min(100, Math.round(n * 100 / tot)));
+  el.innerHTML = [['🎮', 'kpi_unit', free, 'Unit Tersedia', w(free)], ['🖥️', 'kpi_used', used, 'Unit Digunakan', w(used)], ['✅', 'kpi_tx', TODAY.count, 'Transaksi Hari Ini', 45], ['💰', 'kpi_money', rp(TODAY.total), 'Pendapatan Hari Ini', 45]]
+    .map(([e, img, v, t, pc], i) => `<div class="kpi k${i + 1}"><i class="kemo">${e}</i><img class="kimg" src="/ui/${img}.png" alt=""><div><b>${v}</b><span>${t}</span></div><div class="kbar"><i style="width:${pc}%"></i></div></div>`).join('');
+}
+
+// ---- Rental ----
+function renderRental() {
+  const el = $('#t-rental');
+  if (!el.dataset.init) { el.dataset.init = 1; el.innerHTML = `<h2>Rental Management</h2><div class="bar"><button onclick="addUnit()">+ Tambah Unit</button><div class="usize" title="Atur besar kecil kotak unit (tersimpan di browser ini)"><span>Ukuran kotak</span><button class="s g" onclick="uScale(-10)">−</button><input type="range" id="uscale" min="50" max="150" step="5"><button class="s g" onclick="uScale(10)">+</button><b id="uscaleV" onclick="applyUScale(100)" title="Klik untuk kembali 100%"></b></div></div><div class="kpis" id="kpis"></div><div class="grid" id="ugrid"></div>`; }
+  applyUScale(USCALE);
+  renderKpis();
+  const g = $('#ugrid');
+  g.innerHTML = UNITS.map(u => {
+    const s = u.session; const low = s && !s.paused && s.remainingMs < 300000;
+    const st = !s ? 'idle' : s.paused ? 'pause' : s.remainingMs <= 0 ? 'done' : low ? 'low' : 'run';
+    const pc = u.kind === 'PC';
+    const watch = pc && u.online ? `<button class="s g u-watch" title="Lihat layar" onclick="watchUnit(${u.id},'${u.name}')">👁️ Layar</button>` : '';
+    return `<div class="card unit" data-st="${st}" data-kind="${pc ? 'pc' : 'tv'}"><div class="name"><span class="u-title"><i class="u-mon"></i><span>${u.name}</span><span class="u-badge">${u.category || u.kind}</span></span><span class="pill"><i class="dot ${u.online ? 'on' : ''}"></i>${u.kind}${u.ip ? ' - ' + u.ip : ''}</span></div>
+    <div class="u-body"><div class="u-img" style="background-image:url(/ui/${pc ? 'pc' : 'tv'}.png)"></div><div class="u-info">
+    <div class="u-cat" style="color:var(--mut);font-size:12px">${u.category || '-'}${u.appVersion && !pc ? ' · app v' + u.appVersion.name : ''}</div>
+    ${s ? `<div class="time ${s.paused ? 'pause' : low ? 'low' : ''}">${fmt(s.remainingMs)}${s.paused ? ' ⏸' : ''}</div>
+      <div style="color:var(--mut)">Rental ${rp(s.rental)} · FNB ${rp(s.fnb)}</div>
+      <div class="row">${watch}<button class="s g" onclick="extendU(${u.id})">+ Waktu</button>
+      ${s.paused ? `<button class="s o" onclick="act(${u.id},'resume')">Lanjut</button>` : `<button class="s w" onclick="act(${u.id},'pause')">Pause</button>`}
+      <button class="s g" onclick="itemU(${u.id})">+ FNB</button><button class="s r" onclick="stopU(${u.id})">Selesai</button></div>`
+    : `<div class="u-stat"><img class="u-ok" src="/ui/ok.png" alt=""><div><div class="time idle">Kosong</div><div class="u-sub">Siap untuk digunakan</div></div></div><div class="row"><button class="u-start" onclick="startU(${u.id})"><span class="ic">▶</span> Mulai</button>${watch}<button class="s g u-del" onclick="delUnit(${u.id})"><span class="ic">🕘</span> Hapus</button></div>`}</div></div></div>`;
+  }).join('') || '<div class="empty">Belum ada unit. Klik "+ Tambah Unit" atau jalankan klien PC/TV (otomatis terdaftar).</div>';
+}
+async function act(id, a, body) { await api(`/units/${id}/${a}`, 'POST', body || {}); }
+async function pkgOptions(unitId) {
+  const u = UNITS.find(x => x.id === unitId); if (!u.category_id) return '';
+  const p = await api('/packages/' + u.category_id);
+  return p.map(x => `<option value="${x.minutes}">${x.minutes} menit — ${rp(x.price)}</option>`).join('');
+}
+async function startU(id) {
+  const opts = await pkgOptions(id); const members = await api('/members');
+  modal(`<h2>Mulai Sesi</h2><label>Paket</label><select id="m_min">${opts}</select>
+    <label>Atau durasi bebas (menit)</label><input id="m_custom" type="number" placeholder="kosongkan jika pakai paket">
+    <label>Pembayaran</label><select id="m_pay"><option>TUNAI</option><option>QRIS</option><option>MEMBER</option></select>
+    <label>Member (jika bayar saldo)</label><select id="m_mem"><option value="">-</option>${members.map(m => `<option value="${m.id}">${m.name} (${rp(m.balance)})</option>`).join('')}</select>
+    <div class="row"><button onclick="doStart(${id})">Mulai</button><button class="g" onclick="closeModal()">Batal</button></div>`);
+}
+async function doStart(id) {
+  const minutes = $('#m_custom').value || $('#m_min').value;
+  await act(id, 'start', { minutes, payMethod: $('#m_pay').value, memberId: $('#m_mem').value || null }); closeModal();
+}
+async function extendU(id) {
+  const opts = await pkgOptions(id);
+  modal(`<h2>Tambah Waktu</h2><select id="m_min">${opts}</select><div class="row"><button onclick="act(${id},'extend',{minutes:$('#m_min').value}).then(closeModal)">Tambah</button><button class="g" onclick="closeModal()">Batal</button></div>`);
+}
+async function itemU(id) {
+  FNB = await api('/fnb');
+  modal(`<h2>Tambah FNB</h2><select id="m_item">${FNB.map(i => `<option value="${i.id}">${i.name} — ${rp(i.price)} (stok ${i.stock})</option>`).join('')}</select>
+    <label>Jumlah</label><input id="m_qty" type="number" value="1" min="1"><div class="row"><button onclick="act(${id},'item',{itemId:$('#m_item').value,qty:$('#m_qty').value}).then(closeModal)">Tambah</button><button class="g" onclick="closeModal()">Batal</button></div>`);
+}
+function stopU(id) {
+  const s = UNITS.find(u => u.id === id).session;
+  modal(`<h2>Selesai & Bayar</h2><p>Rental ${rp(s.rental)}<br>FNB ${rp(s.fnb)}<br><b>Total ${rp(s.total)}</b></p>
+    <label>Metode</label><select id="m_pay"><option>TUNAI</option><option>QRIS</option><option>MEMBER</option></select>
+    <div class="row"><button class="o" onclick="act(${id},'stop',{payMethod:$('#m_pay').value}).then(()=>{closeModal();toast('Transaksi tersimpan')})">Selesai</button><button class="g" onclick="closeModal()">Batal</button></div>`);
+}
+function addUnit() {
+  modal(`<h2>Tambah Unit</h2><label>Nama unit</label><input id="n" placeholder="PS4 - 01">
+    <label>Tipe</label><select id="k"><option value="TV">TV Android (PlayStation)</option><option value="PC">PC</option></select>
+    <label>IP (opsional)</label><input id="ip"><label>Kategori</label><select id="c">${CATS.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select>
+    <div class="row"><button onclick="api('/units','POST',{name:n.value,kind:k.value,ip:ip.value,category_id:+c.value}).then(()=>closeModal())">Simpan</button><button class="g" onclick="closeModal()">Batal</button></div>`);
+}
+async function delUnit(id) { if (confirm('Hapus unit?')) await api('/units/' + id, 'DELETE'); }
+
+// ---- Transaksi aktif ----
+function renderAktif() {
+  const act = UNITS.filter(u => u.session);
+  $('#t-aktif').innerHTML = `<h2>Sesi yang Sedang Berjalan</h2><div class="card"><table><tr><th>Unit</th><th>Status</th><th>Mulai</th><th>Sisa</th><th>Rental</th><th>FNB</th><th>Total</th></tr>
+  ${act.map(u => { const s = u.session; return `<tr><td>${u.name}</td><td>${s.paused ? 'Pause' : 'Berjalan'}</td><td>${new Date(s.start).toLocaleTimeString('id-ID')}</td><td>${fmt(s.remainingMs)}</td><td>${rp(s.rental)}</td><td>${rp(s.fnb)}</td><td>${rp(s.total)}</td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">Tidak ada sesi aktif</td></tr>'}</table></div>`;
+}
+
+// ---- Loaders per tab ----
+const load = {
+  async rental() { CATS = await api('/categories'); renderRental(); },
+  async aktif() { renderAktif(); },
+  async fnb() {
+    FNB = await api('/fnb');
+    $('#t-fnb').innerHTML = `<h2>FNB</h2><div class="card"><div class="form"><div><label>Nama menu</label><input id="f_n"></div><div><label>Harga modal</label><input id="f_c" type="number" value="0"></div><div><label>Harga jual</label><input id="f_p" type="number" value="0"></div><div><label>Stok awal</label><input id="f_s" type="number" value="0"></div><div><label>Kategori</label><select id="f_k"><option>Makanan</option><option>Minuman</option><option>Snack</option></select></div><button onclick="api('/fnb','POST',{name:f_n.value,cost:+f_c.value,price:+f_p.value,stock:+f_s.value,category:f_k.value}).then(load.fnb)">Simpan Menu</button></div></div><br>
+    <div class="card"><table><tr><th>Menu</th><th>Kategori</th><th>Modal</th><th>Jual</th><th>Stok</th><th></th></tr>${FNB.map(i => `<tr><td>${i.name}</td><td>${i.category}</td><td>${rp(i.cost)}</td><td>${rp(i.price)}</td><td>${i.stock}</td><td><button class="s g" onclick="api('/fnb/${i.id}/stock','POST',{add:+prompt('Tambah stok:','10')}).then(load.fnb)">+Stok</button> <button class="s r" onclick="api('/fnb/${i.id}','DELETE').then(load.fnb)">Hapus</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty">Belum ada menu</td></tr>'}</table></div>`;
+  },
+  async member() {
+    const [m, log] = await Promise.all([api('/members'), api('/member-log')]);
+    $('#t-member').innerHTML = `<h2>Membership</h2><div class="stat"><div class="card">Total anggota<b>${m.length}</b></div><div class="card">Total saldo<b>${rp(m.reduce((a, x) => a + x.balance, 0))}</b></div></div>
+    <div class="card"><div class="form"><div><label>Nama</label><input id="mn"></div><div><label>No WA</label><input id="mp"></div><button onclick="api('/members','POST',{name:mn.value,phone:mp.value}).then(load.member)">Tambah Member</button></div>
+    <table><tr><th>Nama</th><th>WA</th><th>Saldo</th><th></th></tr>${m.map(x => `<tr><td>${x.name}</td><td>${x.phone}</td><td>${rp(x.balance)}</td><td><button class="s o" onclick="api('/members/${x.id}/topup','POST',{amount:prompt('Nominal top up:','20000')}).then(load.member)">Top Up</button></td></tr>`).join('') || '<tr><td colspan="4" class="empty">Belum ada member</td></tr>'}</table></div><br>
+    <div class="card"><b>Log Aktivitas</b><table><tr><th>Waktu</th><th>Member</th><th>Tipe</th><th>Jumlah</th></tr>${log.map(l => `<tr><td>${new Date(l.ts).toLocaleString('id-ID')}</td><td>${l.name}</td><td>${l.type}</td><td>${rp(l.amount)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">Belum ada riwayat</td></tr>'}</table></div>`;
+  },
+  async tarif() {
+    CATS = await api('/categories');
+    $('#t-tarif').innerHTML = `<h2>Pengaturan Tarif</h2><div class="card"><div class="form"><div><label>Nama kategori (PS3, PS4, PC...)</label><input id="cn"></div><button onclick="api('/categories','POST',{name:cn.value}).then(load.tarif)">+ Tambah</button></div>
+    <table><tr><th>Kategori</th><th>Paket</th><th></th></tr>${CATS.map(c => `<tr><td>${c.name}</td><td>${c.paket}</td><td><button class="s g" onclick="pkgEdit(${c.id},'${c.name}')">Atur Paket</button> <button class="s r" onclick="api('/categories/${c.id}','DELETE').then(load.tarif)">Hapus</button></td></tr>`).join('')}</table></div>`;
+  },
+  async promo() {
+    const [p] = await Promise.all([api('/promos'), api('/categories').then(c => CATS = c)]);
+    $('#t-promo').innerHTML = `<h2>Promo Rental</h2><div class="card"><p style="color:var(--mut)">Promo otomatis aktif jika durasi ≥ durasi minimal; bonus waktu ditambahkan gratis.</p><div class="form"><div><label>Durasi minimal (menit)</label><input id="pm" type="number"></div><div><label>Bonus waktu (menit)</label><input id="pb" type="number"></div><div><label>Kategori</label><select id="pc"><option value="">Semua Kategori</option>${CATS.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select></div><button onclick="api('/promos','POST',{min_minutes:+pm.value,bonus_minutes:+pb.value,category_id:pc.value||null}).then(load.promo)">Tambah Promo</button></div>
+    <table><tr><th>Bayar (menit)</th><th>Gratis (menit)</th><th>Kategori</th><th></th></tr>${p.map(x => `<tr><td>${x.min_minutes}</td><td>${x.bonus_minutes}</td><td>${x.category || 'Semua'}</td><td><button class="s r" onclick="api('/promos/${x.id}','DELETE').then(load.promo)">Hapus</button></td></tr>`).join('') || '<tr><td colspan="4" class="empty">Belum ada promo</td></tr>'}</table></div>`;
+  },
+  async laporan() {
+    const r = await api('/report');
+    $('#t-laporan').innerHTML = `<h2>Laporan Hari Ini</h2><div class="stat"><div class="card">Rental<b>${rp(r.rental)}</b></div><div class="card">FNB<b>${rp(r.fnb)}</b></div><div class="card">Total<b>${rp(r.total)}</b></div><div class="card">Transaksi<b>${r.count}</b></div></div>
+    <div class="card"><table><tr><th>Selesai</th><th>Unit</th><th>Durasi</th><th>Rental</th><th>FNB</th><th>Metode</th></tr>${r.rows.map(x => `<tr><td>${new Date(x.closed_ts).toLocaleTimeString('id-ID')}</td><td>${x.unit}</td><td>${x.total_minutes} mnt</td><td>${rp(x.rental_cost)}</td><td>${rp(x.fnb_cost)}</td><td>${x.pay_method}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Belum ada transaksi</td></tr>'}</table></div>`;
+  },
+  async voucher() {
+    const [list, cats] = await Promise.all([api('/vouchers'), api('/categories')]);
+    CATS = cats;
+    $('#t-voucher').innerHTML = `<h2>Voucher Bermain</h2>
+    <div class="card"><div class="form">
+      <div><label>Durasi (menit)</label><input id="v_min" type="number" value="60"></div>
+      <div><label>Jumlah voucher</label><input id="v_cnt" type="number" value="5" min="1" max="200"></div>
+      <div><label>Berlaku (hari, 0 = selamanya)</label><input id="v_exp" type="number" value="7" min="0"></div>
+      <div><label>Nilai Rp (dicatat ke pembukuan)</label><input id="v_price" type="number" value="0"></div>
+      <div><label>Unit yang berlaku</label><select id="v_cat"><option value="">Semua unit</option>${CATS.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select></div>
+      <div><label>Catatan</label><input id="v_note" placeholder="mis. promo akhir pekan"></div>
+      <button onclick="genVoucher()">Buat Voucher</button></div>
+      <div id="v_out"></div></div><br>
+    <div class="card"><table><tr><th>Kode</th><th>Durasi</th><th>Nilai</th><th>Berlaku untuk</th><th>Kadaluarsa</th><th>Status</th><th>Dipakai di</th><th>Catatan</th><th></th></tr>
+    ${list.map(v => `<tr><td><b>${v.code}</b></td><td>${v.minutes} mnt</td><td>${rp(v.price)}</td><td>${v.category || 'Semua'}</td>
+      <td>${v.expires_ts ? new Date(v.expires_ts).toLocaleDateString('id-ID') : '-'}</td>
+      <td><span class="pill" style="color:${v.status === 'aktif' ? 'var(--ok)' : v.status === 'terpakai' ? 'var(--mut)' : 'var(--bad)'}">${v.status}</span></td>
+      <td>${v.used_unit || '-'}</td><td>${v.note || ''}</td><td><button class="s r" onclick="api('/vouchers/${v.id}','DELETE').then(load.voucher)">Hapus</button></td></tr>`).join('') || '<tr><td colspan="9" class="empty">Belum ada voucher</td></tr>'}</table></div>`;
+  },
+  async update() {
+    const r = await api('/apk');
+    APKM = r;
+    const a = r.apk;
+    $('#t-update').innerHTML = `<h2>Update APK Klien TV</h2>
+    <p style="color:var(--mut);margin-top:-8px">Unggah APK klien TV sekali di sini, lalu semua TV yang terhubung ke server memasang versi baru secara otomatis. TV yang sedang dipakai pelanggan menunggu sampai sesinya selesai (layar terkunci), baru memperbarui diri.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">
+    <div class="card"><b>APK di server</b>
+      ${a ? `<div style="margin:10px 0;line-height:1.7">Versi: <b>${a.versionName}</b> (versionCode ${a.versionCode})<br>Ukuran: ${(a.size / 1048576).toFixed(1)} MB<br>Diunggah: ${new Date(a.uploadedTs).toLocaleString('id-ID')}<br>Status: ${r.rollout ? '<span class="pill" style="color:var(--ok)">🟢 Dikirim ke semua TV</span>' : '<span class="pill" style="color:var(--mut)">⚪ Belum dikirim</span>'}</div>
+      <div class="row">${r.rollout ? `<button class="w" onclick="apkRollout(false)">Hentikan pengiriman</button>` : `<button onclick="apkRollout(true)">Update semua TV sekarang</button>`}<button class="r" onclick="delApk()">Hapus APK</button></div>`
+      : '<div class="empty">Belum ada APK diunggah</div>'}
+    </div>
+    <div class="card"><b>Unggah APK baru</b><div style="color:var(--mut);font-size:12px;margin:4px 0 10px">File <code>RC-Game-Zone-TV.apk</code> hasil build. versionCode harus lebih besar dari yang terpasang di TV, dan APK harus ditandatangani dengan kunci yang sama.</div>
+      <label>Pilih file .apk</label><input type="file" id="f_apk" accept=".apk,application/vnd.android.package-archive">
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" id="apk_go" checked style="width:auto"> Langsung kirim ke semua TV setelah upload</label>
+      <div class="row"><button onclick="upApk()">Upload</button></div><div id="p_apk" style="color:var(--mut);font-size:12px;margin-top:6px"></div>
+    </div></div><br>
+    <div class="card"><b>Status tiap TV</b> <span style="color:var(--mut);font-size:12px">(${r.tvOnline} online dari ${r.tvTotal} TV)</span><div id="upd_units" style="margin-top:8px"></div></div>`;
+    renderUpdateUnits();
+  },
+  async media() {
+    const s = await api('/settings');
+    const slots = [
+      ['lock', 'Gambar Layar Terkunci', 'PNG / JPG — tampil saat PC terkunci', 'image/png,image/jpeg,image/webp'],
+      ['start', 'Video Pembuka', 'MP4 / WebM — diputar saat billing dimulai', 'video/mp4,video/webm'],
+      ['end', 'Video Penutup', 'MP4 / WebM — diputar saat billing habis', 'video/mp4,video/webm']
+    ];
+    const url = f => f ? '/media/' + f : '';
+    $('#t-media').innerHTML = `<h2>Tampilan Klien PC / TV</h2><p style="color:var(--mut);margin-top:-8px">Untuk mengganti tema warna layar klien, buka <b>⚙️ Pengaturan</b> → bagian Tema.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">
+    ${slots.map(([k, t, d, acc]) => { const f = s['media_' + k]; return `<div class="card"><b>${t}</b><div style="color:var(--mut);font-size:12px;margin:4px 0 10px">${d}</div>
+      ${f ? (k === 'lock' ? `<img src="${url(f)}" style="width:100%;border-radius:10px;max-height:170px;object-fit:cover">` : `<video src="${url(f)}" controls muted style="width:100%;border-radius:10px;max-height:190px"></video>`) : '<div class="empty">Belum ada file</div>'}
+      <label>Pilih file</label><input type="file" id="f_${k}" accept="${acc}">
+      <div class="row"><button onclick="upMedia('${k}')">Upload</button>${f ? `<button class="r" onclick="api('/media/${k}','DELETE').then(load.media)">Hapus</button>` : ''}</div>
+      <div id="p_${k}" style="color:var(--mut);font-size:12px;margin-top:6px"></div></div>`; }).join('')}</div>
+    <p style="color:var(--mut)">Perubahan langsung dikirim ke semua klien yang sedang terhubung. Gunakan video pendek (H.264 MP4 disarankan) agar cepat dimuat lewat LAN.</p>
+    <br><h2>Tata Letak Layar Kunci</h2>
+    <div class="card"><p style="color:var(--mut);margin:0 0 10px">Atur ukuran tulisan, kolom voucher, dan <b>posisi di layar</b> untuk <b>PC dan TV</b>. Ukuran dalam persen dari ukuran bawaan; posisi 50% = tempat bawaan. Berlaku langsung di semua klien yang terhubung.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"><div>${LAYOUT_FIELDS.map(([k, t, lo, hi, def]) => { const n = parseInt(s['lay_' + k], 10); const v = Math.min(hi, Math.max(lo, isNaN(n) ? def : n)); return (k === 'tx' ? '<div style="margin-top:14px;font-weight:700;border-top:1px solid var(--line);padding-top:10px">Posisi di layar</div>' : '') + `<label>${t}: <b id="lv_${k}">${v}</b>%</label><input type="range" id="lay_${k}" min="${lo}" max="${hi}" step="1" value="${v}" style="width:100%" oninput="layPreview()" onchange="saveLayout()">`; }).join('')}
+    <div class="row"><button class="g" onclick="resetLayout()">Kembalikan ke bawaan</button></div></div>
+    <div><label>Pratinjau (perkiraan tampilan layar kunci, rasio 16:9)</label><div id="lay_prev" style="position:relative;overflow:hidden;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle at 30% 20%,#1b2a66,#070b1a 65%);border-radius:12px;text-align:center;color:#e8ecff">
+      <div id="pv_unit" style="color:#7fb0ff">PC-01</div><div id="pv_title" style="font-weight:700;letter-spacing:.06em">TERKUNCI</div><div id="pv_msg" style="color:#d6def8">Hubungi kasir atau masukkan voucher</div>
+      <div id="pv_box" style="margin-top:10px;background:#0a1024;border:1px solid #27345e;border-radius:10px;padding:8px;display:inline-block;max-width:100%"><div id="pv_lbl" style="color:#8b97c4;letter-spacing:.1em">KODE VOUCHER</div>
+      <input id="pv_in" value="K7MP-3XQD" readonly style="text-align:center;font-family:Consolas,monospace;font-weight:700;background:#1a2442;color:#fff;border:1px solid #27345e;border-radius:8px;padding:4px"><button id="pv_btn" style="margin-left:6px;background:#4f8cff;color:#fff;border:0;border-radius:8px">Pakai</button></div></div></div></div></div>`;
+    layPreview();
+  },
+  async setting() {
+    const s = await api('/settings');
+    const dashThemes = [
+      ['gelap', 'Gelap Modern', 'Sidebar kiri, biru-navy, bawaan'],
+      ['terang', 'Terang Bersih', 'Sidebar kiri, mode terang'],
+      ['topbar', 'Topbar Vibrant', 'Menu di atas, ungu-cyan'],
+      ['ringkas', 'Ringkas', 'Sidebar ikon saja, hemat tempat'],
+      ['kontras', 'Kontras Profesional', 'Datar & tegas, tanpa bayangan'],
+      ['sunset', 'Sunset Hangat', 'Sidebar kiri, oranye-pink'],
+      ['neon', 'Neon Gaming', 'Kartu ber-glow, kotak ringkasan warna-warni'],
+      ['violet', 'Violet & Merah', 'Sidebar ikon + label, kartu berwarna per status'],
+      ['oranye', 'Hitam Oranye', 'Latar hitam pekat, aksen oranye'],
+      ['aqua', 'Topbar Aqua', 'Menu di atas, kartu gradasi biru-cyan'],
+      ['slate', 'Slate Warna-warni', 'Hijau = kosong, oranye = main, merah = habis']
+    ];
+    const curUi = localStorage.getItem('uiTheme') || 'gelap';
+    const clientThemes = [
+      ['biru', 'Biru Neon', '#1b2a66', '#4f8cff'],
+      ['merah', 'Merah Membara', '#661b2a', '#ff4f6f'],
+      ['hijau', 'Hijau Matrix', '#1b6633', '#4fff8c'],
+      ['ungu', 'Ungu Galaxy', '#4a1b66', '#b14fff'],
+      ['emas', 'Emas Mewah', '#665a1b', '#ffd24f']
+    ];
+    const curClient = s.theme || 'biru';
+    const themeSection = `<h2>Tema</h2>
+    <div class="card"><b>Tema Dashboard (tampilan di layar ini, komputer kasir ini saja)</b><div style="color:var(--mut);font-size:12px;margin:4px 0 10px">Beda tata letak, bukan cuma warna. Tersimpan di browser ini saja, tidak memengaruhi layar TV/PC pelanggan.</div>
+    <div class="swatches" style="flex-wrap:wrap;gap:10px;margin:0">${dashThemes.map(([k, name, desc]) => `<button data-ui="${k}" class="${k === curUi ? 'on' : ''}" style="display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid ${k === curUi ? 'var(--pri)' : 'var(--line)'};border-radius:12px;padding:10px 12px;cursor:pointer;width:120px;background:var(--card2)">
+      <span class="sw-${k}" style="width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:block"></span>
+      <b style="font-size:12px;text-align:center;color:var(--txt)">${name}</b><span style="font-size:10px;color:var(--mut);text-align:center">${desc}</span></button>`).join('')}</div></div><br>
+    <div class="card"><b>Tema Layar Klien PC / TV</b><div style="color:var(--mut);font-size:12px;margin:4px 0 10px">Warna layar terkunci / peringatan di klien. Langsung berubah di semua klien yang sedang terhubung.</div>
+    <div class="row">${clientThemes.map(([k, name, c1, c2]) => `<label style="display:flex;align-items:center;gap:8px;border:2px solid ${k === curClient ? 'var(--pri)' : 'var(--line)'};border-radius:12px;padding:8px 12px;cursor:pointer;width:auto">
+      <input type="radio" name="theme" value="${k}" ${k === curClient ? 'checked' : ''} style="width:auto" onclick="api('/settings','POST',{theme:'${k}'}).then(()=>{toast('Tema klien diterapkan: ${name}');load.setting()})">
+      <span style="width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 30% 30%,${c2},${c1});display:inline-block;border:1px solid var(--line)"></span>
+      ${name}</label>`).join('')}</div></div><br>`;
+    $('#t-setting').innerHTML = `<h2>Pengaturan</h2><div class="card">
+    <div class="form"><div><label>Nama rental</label><input id="s1" value="${s.rental_name}"></div><div><label>Tarif dasar / jam</label><input id="s2" type="number" value="${s.base_rate_hour}"></div><div><label>PIN kasir</label><input id="s3" value="${s.admin_pin}"></div></div>
+    <label>URL Google Apps Script (Web App)</label><input id="s4" value="${s.sheets_url}" placeholder="https://script.google.com/macros/s/.../exec">
+    <label>Secret (sama dengan di Code.gs)</label><input id="s5" value="${s.sheets_secret}">
+    <div class="row"><button onclick="saveSet()">Simpan</button><button class="g" onclick="api('/sync/flush','POST').then(r=>toast(r.ok?'Terkirim: '+r.sent:'Gagal: '+r.reason))">Kirim ke Sheets Sekarang</button></div></div><br>
+    <div class="card"><b>Pengaturan Awal Klien PC</b><p style="color:var(--mut);margin:4px 0 10px">Nilai ini dipakai klien PC yang <u>baru dipasang</u>. Klien yang sudah terpasang tidak berubah.</p>
+    <div class="form"><div><label>Peringatan sisa waktu (menit)</label><input id="c1" type="number" min="1" max="60" value="${s.client_warn_minutes || 5}"></div>
+    <div><label>Restart/Shut Down minta PIN</label><select id="c2"><option value="1" ${s.client_power_needs_pin !== '0' ? 'selected' : ''}>Ya</option><option value="0" ${s.client_power_needs_pin === '0' ? 'selected' : ''}>Tidak</option></select></div>
+    <div><label>PIN admin klien PC</label><input id="c3" value="${s.client_admin_pin || ''}"></div></div>
+    <div class="row"><button onclick="saveClientSet()">Simpan</button><button class="g" onclick="clientInstall(true)">Buka mode pemasangan (15 menit)</button><button class="g" onclick="clientInstall(false)">Tutup</button></div>
+    <p style="color:var(--mut)">${(+s.client_install_until || 0) > Date.now() ? '🟢 Mode pemasangan AKTIF sampai ' + new Date(+s.client_install_until).toLocaleTimeString('id-ID') + ' — nyalakan klien baru sekarang agar PIN ikut terpasang.' : '⚪ Mode pemasangan mati. Klien baru tetap menerima pengaturan di atas, kecuali PIN (tetap 1234 sampai mode ini dibuka).'}</p></div><br>
+    <div class="card"><b>Alamat server untuk klien PC / TV</b><p>${s.ips.map(ip => `<code>ws://${ip}:${s.port}/ws</code>`).join('<br>')}</p><p style="color:var(--mut)">Antrean Sheets belum terkirim: ${s.pendingSync}</p></div><br>
+    ${themeSection}`;
+  }
+};
+async function genVoucher() {
+  const r = await api('/vouchers', 'POST', { minutes: +v_min.value, count: +v_cnt.value, expiresDays: +v_exp.value, price: +v_price.value, category_id: v_cat.value || null, note: v_note.value });
+  const txt = r.codes.join('\n');
+  $('#v_out').innerHTML = `<label>Voucher baru (${r.codes.length}) — salin / cetak lalu berikan ke pelanggan</label><textarea id="v_txt" readonly style="width:100%;height:${Math.min(220, 28 + r.codes.length * 20)}px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:8px;font:600 15px/1.4 Consolas,monospace">${txt}</textarea>
+  <div class="row"><button class="g" onclick="navigator.clipboard.writeText(v_txt.value).then(()=>toast('Disalin'))">Salin</button><button class="g" onclick="load.voucher()">Muat ulang daftar</button></div>`;
+}
+const LAYOUT_FIELDS = [['title', 'Judul "TERKUNCI"', 50, 250, 100], ['text', 'Teks nama unit & pesan', 50, 250, 100], ['vfont', 'Tulisan kode voucher', 50, 250, 100], ['vwidth', 'Lebar kolom isi voucher', 50, 250, 100], ['vbtn', 'Ukuran tombol Pakai', 50, 250, 100],
+  ['tx', 'Teks: kiri ⟷ kanan', 10, 90, 50], ['ty', 'Teks: atas ⟷ bawah', 10, 90, 50], ['vx', 'Kotak voucher: kiri ⟷ kanan', 10, 90, 50], ['vy', 'Kotak voucher: atas ⟷ bawah', 10, 90, 50]];
+function layVal(k) { return +document.getElementById('lay_' + k).value; }
+function layPreview() {   // pratinjau skala 0.5x dari ukuran PC
+  const f = (id, px, k) => { const e = document.getElementById(id); if (e) e.style.fontSize = (px * layVal(k) / 100) + 'px'; };
+  LAYOUT_FIELDS.forEach(([k]) => { const l = document.getElementById('lv_' + k); if (l) l.textContent = layVal(k); });
+  f('pv_unit', 13, 'text'); f('pv_title', 28, 'title'); f('pv_msg', 9, 'text'); f('pv_lbl', 6, 'vfont'); f('pv_in', 13, 'vfont'); f('pv_btn', 8, 'vbtn');
+  const i = document.getElementById('pv_in'); if (i) i.style.width = Math.min(180, 120 * layVal('vwidth') / 100) + 'px';
+  const b = document.getElementById('pv_btn'); if (b) b.style.padding = (6 * layVal('vbtn') / 100) + 'px ' + (9 * layVal('vbtn') / 100) + 'px';
+  const pv = document.getElementById('lay_prev');
+  if (pv) {   // posisi: 50 = bawaan, geser sebanding dengan lebar/tinggi layar
+    const W = pv.clientWidth, H = pv.clientHeight;
+    const mv = (id, kx, ky) => { const e = document.getElementById(id); if (e) e.style.transform = `translate(${(layVal(kx) - 50) * W / 100}px,${(layVal(ky) - 50) * H / 100}px)`; };
+    ['pv_unit', 'pv_title', 'pv_msg'].forEach(id => mv(id, 'tx', 'ty')); mv('pv_box', 'vx', 'vy');
+  }
+}
+async function saveLayout() {
+  const body = {}; LAYOUT_FIELDS.forEach(([k]) => body['lay_' + k] = layVal(k));
+  await api('/settings', 'POST', body); toast('Tata letak diterapkan ke semua klien');
+}
+function resetLayout() { LAYOUT_FIELDS.forEach(([k, , , , def]) => document.getElementById('lay_' + k).value = def); layPreview(); saveLayout(); }
+// ---- lihat layar klien PC ----
+let WATCH = 0, lastFrame = 0, watchTimer = null;
+function watchUnit(id, name) {
+  WATCH = id; lastFrame = 0;
+  modal(`<h2>Layar ${name}</h2><div style="background:#000;border-radius:10px;min-height:200px;display:flex;align-items:center;justify-content:center"><img id="scr_img" style="max-width:100%;max-height:70vh;border-radius:10px;display:none"><span id="scr_msg" style="color:var(--mut);padding:30px">Menunggu gambar dari klien...</span></div>
+  <div class="row"><button class="g" onclick="closeModal()">Tutup</button></div><p style="color:var(--mut);font-size:12px">Diperbarui sekitar 1 kali per detik, hanya selama jendela ini terbuka.</p>`);
+  ws.send(JSON.stringify({ type: 'watch', unitId: id, width: 1280 }));
+  clearInterval(watchTimer);
+  watchTimer = setInterval(() => { const m = $('#scr_msg'); if (m && Date.now() - lastFrame > 8000) { m.style.display = ''; m.textContent = 'Belum ada gambar. Pastikan klien PC sudah versi 3.4.0 ke atas dan sedang online.'; } }, 2000);
+}
+function showFrame(m) {
+  const i = $('#scr_img'); if (!i) return; lastFrame = Date.now();
+  i.src = 'data:image/jpeg;base64,' + m.data; i.style.display = 'block'; $('#scr_msg').style.display = 'none';
+}
+function stopWatch() {
+  if (!WATCH) return; WATCH = 0; clearInterval(watchTimer);
+  try { ws.send(JSON.stringify({ type: 'unwatch' })); } catch (e) {}
+}
+let APKM = null;
+function updateLabel(u) {
+  const a = APKM && APKM.apk, going = APKM && APKM.rollout;
+  if (!u.online) return '<span style="color:var(--mut)">Offline</span>';
+  const code = u.appVersion ? u.appVersion.code : 0;
+  if (!going || !a) return '<span style="color:var(--mut)">-</span>';
+  if (code >= a.versionCode) return '<span style="color:var(--ok)">✅ Sudah terbaru</span>';
+  if (!u.appVersion) return '<span style="color:var(--warn)">⚠️ Klien TV lama (belum bisa update otomatis, pasang manual sekali)</span>';
+  return '<span style="color:var(--warn)">⏳ ' + (u.updateStatus || 'Menunggu') + '</span>';
+}
+function renderUpdateUnits() {
+  const el = $('#upd_units'); if (!el) return;
+  const tvs = UNITS.filter(u => u.kind !== 'PC');
+  el.innerHTML = tvs.length ? `<table><tr><th>Unit</th><th>Versi terpasang</th><th>Status</th></tr>${tvs.map(u => `<tr><td>${u.name}</td><td>${u.appVersion ? u.appVersion.name + ' (' + u.appVersion.code + ')' : '-'}</td><td>${updateLabel(u)}</td></tr>`).join('')}</table>` : '<div class="empty">Belum ada TV terdaftar</div>';
+}
+async function upApk() {
+  const f = document.getElementById('f_apk').files[0]; if (!f) return toast('Pilih file APK dulu');
+  const p = $('#p_apk'); p.textContent = 'Mengunggah ' + (f.size / 1048576).toFixed(1) + ' MB...';
+  const r = await fetch('/api/apk', { method: 'POST', headers: { 'x-pin': PIN, 'x-rollout': $('#apk_go').checked ? '1' : '0', 'Content-Type': 'application/octet-stream' }, body: f });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { p.textContent = ''; return toast(j.error || 'Upload gagal'); }
+  toast(j.warning || ('APK ' + j.versionName + ' terunggah' + (j.rollout ? ' dan dikirim ke semua TV' : ''))); load.update();
+}
+async function apkRollout(on) { await api('/apk/rollout', 'POST', { on }); toast(on ? 'Update dikirim ke semua TV' : 'Pengiriman dihentikan'); load.update(); }
+async function delApk() { if (confirm('Hapus APK dari server?')) { await api('/apk', 'DELETE'); load.update(); } }
+async function upMedia(slot) {
+  const f = document.getElementById('f_' + slot).files[0]; if (!f) return toast('Pilih file dulu');
+  const p = $('#p_' + slot); p.textContent = 'Mengunggah ' + (f.size / 1048576).toFixed(1) + ' MB...';
+  const r = await fetch('/api/media/' + slot, { method: 'POST', headers: { 'x-pin': PIN, 'x-filename': encodeURIComponent(f.name), 'Content-Type': 'application/octet-stream' }, body: f });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { p.textContent = ''; return toast(j.error || 'Upload gagal'); }
+  toast('Terunggah'); load.media();
+}
+async function saveClientSet() {
+  const w = Math.min(60, Math.max(1, parseInt(c1.value, 10) || 5));
+  if (c3.value && (c3.value.length < 4 || c3.value.length > 12)) return toast('PIN klien harus 4-12 karakter');
+  await api('/settings', 'POST', { client_warn_minutes: w, client_power_needs_pin: c2.value, client_admin_pin: c3.value });
+  toast('Pengaturan awal klien tersimpan'); load.setting();
+}
+async function clientInstall(on) { await api('/client-install-mode', 'POST', { on }); toast(on ? 'Mode pemasangan aktif 15 menit' : 'Mode pemasangan ditutup'); load.setting(); }
+async function saveSet() { await api('/settings', 'POST', { rental_name: s1.value, base_rate_hour: s2.value, admin_pin: s3.value, sheets_url: s4.value, sheets_secret: s5.value }); PIN = s3.value; sessionStorage.setItem('pin', PIN); toast('Tersimpan'); }
+async function pkgEdit(id, name) {
+  const p = await api('/packages/' + id);
+  modal(`<h2>Paket ${name}</h2><table>${p.map(x => `<tr><td>${x.minutes} mnt</td><td>${rp(x.price)}</td><td><button class="s r" onclick="api('/packages/${x.id}','DELETE').then(()=>pkgEdit(${id},'${name}'))">x</button></td></tr>`).join('')}</table>
+    <div class="form" style="margin-top:12px"><div><label>Menit</label><input id="pk_m" type="number"></div><div><label>Harga</label><input id="pk_p" type="number"></div></div>
+    <div class="row"><button onclick="api('/packages','POST',{category_id:${id},minutes:+pk_m.value,price:+pk_p.value}).then(()=>pkgEdit(${id},'${name}'))">Tambah Paket</button><button class="g" onclick="closeModal();load.tarif()">Tutup</button></div>`);
+}
+
+async function boot() {
+  CATS = await api('/categories'); connectWS(); load.rental(); refreshToday(); setInterval(refreshToday, 30000);
+  api('/settings').then(s => $('#srv').textContent = s.rental_name);
+}
+if (PIN) api('/units').then(() => { $('#login').style.display = 'none'; boot(); }).catch(() => {});
+</script>
+</body>
+</html>
